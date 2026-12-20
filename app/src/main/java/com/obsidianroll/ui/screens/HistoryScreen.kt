@@ -18,32 +18,40 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.obsidianroll.data.RollLogEntry
 import com.obsidianroll.ui.AppViewModel
+import com.obsidianroll.ui.components.DropdownField
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 private val timeFormat = DateTimeFormatter.ofPattern("dd MMM · HH:mm")
 
-/** Every roll made in the session, newest first. */
+private enum class HistoryFilter(val label: String, val kind: String?) {
+    ALL("All rolls", null),
+    MOVES("Moves", RollLogEntry.KIND_MOVE),
+    DICE("Dice", RollLogEntry.KIND_FREE),
+    ORACLE("Oracle", RollLogEntry.KIND_ORACLE),
+}
+
+/** Every roll made in the session, newest first, filterable by kind. */
 @Composable
 fun HistoryScreen(vm: AppViewModel) {
     val state = vm.state.collectAsState()
-    val history = state.value.history
+    var filter by rememberSaveable { mutableStateOf(HistoryFilter.ALL) }
+    val history = state.value.history.filter { filter.kind == null || it.kind == filter.kind }
 
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Roll History",
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            if (history.isNotEmpty()) {
+            Text("Roll History", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            if (state.value.history.isNotEmpty()) {
                 TextButton(
                     onClick = { vm.clearHistory() },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -53,9 +61,17 @@ fun HistoryScreen(vm: AppViewModel) {
                 }
             }
         }
+        DropdownField(
+            label = "Show",
+            options = HistoryFilter.entries.toList(),
+            selected = filter,
+            optionLabel = { it.label },
+            onSelect = { filter = it },
+            modifier = Modifier.padding(vertical = 4.dp),
+        )
         if (history.isEmpty()) {
             Text(
-                "No rolls yet. Everything you roll — free dice, moves, the oracle — lands here.",
+                "Nothing here yet. Every dice roll, move and oracle ask lands in this chronicle.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 16.dp),
@@ -77,14 +93,20 @@ private fun HistoryCard(entry: RollLogEntry) {
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(entry.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                entry.verdict?.let {
-                    Text(it, color = verdictColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                }
+        Column(
+            Modifier.fillMaxWidth().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(entry.label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            entry.verdict?.let {
+                Text(it, color = verdictColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             }
-            Text(entry.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                entry.detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 timeFormat.format(Instant.ofEpochMilli(entry.atEpochMillis).atZone(ZoneId.systemDefault())),
                 style = MaterialTheme.typography.bodySmall,

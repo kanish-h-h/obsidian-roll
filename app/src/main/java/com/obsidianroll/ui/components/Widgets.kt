@@ -18,7 +18,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,7 +55,7 @@ fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifie
                 BitmapFactory.decodeFile(path, bounds)
                 val sample = maxOf(1, bounds.outWidth / 1080)
                 BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-            }?.asImageBitmap()
+            }.getOrNull()?.asImageBitmap()
         }
     }
     val bg = Color(theme.background)
@@ -64,6 +67,7 @@ fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifie
                 val (top, mid) = when (theme.backgroundStyle) {
                     BackgroundStyle.STONE -> bg.shift(0.05f) to bg
                     BackgroundStyle.FOREST -> Color(0xFF16241B) to bg
+                    BackgroundStyle.SWAMP -> Color(0xFF12251F) to Color(0xFF0E1A16)
                     BackgroundStyle.ICE -> Color(0xFF182636) to bg
                     BackgroundStyle.EMBER -> Color(0xFF2A150F) to bg
                 }
@@ -213,4 +217,53 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         letterSpacing = 2.sp,
         modifier = modifier.padding(top = 20.dp, bottom = 8.dp),
     )
+}
+
+/**
+ * A read-only dropdown for picking one value out of many (themes, odds, stats,
+ * tracks, filters — anything with more than two options).
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun <T> DropdownField(
+    label: String,
+    options: List<T>,
+    selected: T?,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    androidx.compose.material3.ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        modifier = modifier,
+    ) {
+        androidx.compose.material3.OutlinedTextField(
+            value = selected?.let(optionLabel) ?: "—",
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text(label) },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+            trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier
+                .menuAnchor(androidx.compose.material3.MenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth(),
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            options.forEach { option ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(optionLabel(option), color = MaterialTheme.colorScheme.onSurface) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
 }

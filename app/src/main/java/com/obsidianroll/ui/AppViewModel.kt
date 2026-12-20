@@ -76,7 +76,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun rollMove(move: Move, stat: Stat?, useMomentum: Boolean): ChallengeRoll {
         val s = state.value
-        val bonus = if (move.mode is MoveMode.Stat) stat?.let { state.value.character.stats[it] ?: 0 } ?: 0 else 0
+        val bonus = if (move.mode is MoveMode.Action) stat?.let { state.value.character.stats[it] ?: 0 } ?: 0 else 0
         val roll = IronSworn.actionRoll(statBonus = bonus, momentum = s.momentum, addMomentum = useMomentum && s.momentum > 0)
         announce(roll)
         logMove(move.name, roll, statBonus = bonus)

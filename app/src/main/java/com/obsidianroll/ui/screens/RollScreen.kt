@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.obsidianroll.core.dice.DiceEngine
 import com.obsidianroll.core.dice.DiceGroup
@@ -40,8 +42,8 @@ import com.obsidianroll.ui.components.RollResultCard
 import com.obsidianroll.ui.components.SectionHeader
 
 /**
- * Free dice table: pick any mix of dice, roll them, and read each die type's sum
- * separately — the app never merges different dice into one total.
+ * Free dice table: each die is a card with its own −/+ counter, arranged in a grid
+ * so the screen stays short. Results are summed per die type, never into one total.
  */
 @Composable
 fun RollScreen(vm: AppViewModel) {
@@ -51,6 +53,8 @@ fun RollScreen(vm: AppViewModel) {
     var modifier by rememberSaveable { mutableStateOf("") }
     var result by remember { mutableStateOf<RollResult?>(null) }
     var saveDialog by remember { mutableStateOf(false) }
+    val groups = buildGroups(counts, modifier.toIntOrNull() ?: 0)
+    val presets = vm.state.collectAsState().value.presets
 
     Column(
         Modifier
@@ -60,9 +64,19 @@ fun RollScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SectionHeader("The Dice")
-        DieType.entries.forEach { die ->
-            DieCountRow(die, counts[die] ?: 0, onMinus = { counts[die] = ((counts[die] ?: 0) - 1).coerceAtLeast(0) },
-                onPlus = { counts[die] = ((counts[die] ?: 0) + 1).coerceAtMost(20) })
+        DieType.entries.chunked(2).forEach { rowDice ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowDice.forEach { die ->
+                    DieCard(
+                        die = die,
+                        count = counts[die] ?: 0,
+                        onMinus = { counts[die] = ((counts[die] ?: 0) - 1).coerceAtLeast(0) },
+                        onPlus = { counts[die] = ((counts[die] ?: 0) + 1).coerceAtMost(20) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (rowDice.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            }
         }
 
         OutlinedTextField(
@@ -73,9 +87,7 @@ fun RollScreen(vm: AppViewModel) {
             modifier = Modifier.fillMaxWidth(),
         )
 
-        val groups = buildGroups(counts, modifier.toIntOrNull() ?: 0)
         val preview = if (groups.isEmpty()) "—" else DiceEngine.format(groups)
-
         Button(
             onClick = { if (groups.isNotEmpty()) result = vm.rollFree(groups) },
             enabled = groups.isNotEmpty(),
@@ -88,7 +100,6 @@ fun RollScreen(vm: AppViewModel) {
 
         result?.let { RollResultCard(it) }
 
-        val presets = vm.state.value.presets
         if (presets.isNotEmpty()) {
             SectionHeader("Saved Presets")
             presets.forEach { preset ->
@@ -99,7 +110,7 @@ fun RollScreen(vm: AppViewModel) {
                     ) {
                         AssistChip(
                             onClick = { result = vm.rollFree(preset.groups, label = preset.name) },
-                            label = { Text(preset.name) },
+                            label = { Text(preset.name, color = MaterialTheme.colorScheme.onSurface) },
                         )
                         Text(
                             DiceEngine.format(preset.groups),
@@ -118,7 +129,7 @@ fun RollScreen(vm: AppViewModel) {
         if (groups.isNotEmpty()) {
             AssistChip(
                 onClick = { saveDialog = true },
-                label = { Text("Save recipe as preset") },
+                label = { Text("Save recipe as preset", color = MaterialTheme.colorScheme.onSurface) },
                 leadingIcon = { Icon(Icons.Filled.BookmarkAdd, null) },
             )
         }
@@ -145,24 +156,29 @@ private fun buildGroups(counts: Map<DieType, Int>, globalModifier: Int): List<Di
 }
 
 @Composable
-private fun DieCountRow(die: DieType, count: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(die.label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FilledIconButton(onClick = onMinus, enabled = count > 0) {
-                Icon(Icons.Filled.Remove, contentDescription = "Remove ${die.label}")
-            }
+private fun DieCard(die: DieType, count: Int, onMinus: () -> Unit, onPlus: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onPlus, modifier = modifier) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                count.toString(),
-                Modifier.padding(horizontal = 16.dp),
+                die.label,
                 style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.tertiary,
             )
-            FilledIconButton(onClick = onPlus) {
-                Icon(Icons.Filled.Add, contentDescription = "Add ${die.label}")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilledIconButton(onClick = onMinus, enabled = count > 0) {
+                    Icon(Icons.Filled.Remove, contentDescription = "Remove ${die.label}")
+                }
+                Text(
+                    count.toString(),
+                    Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                FilledIconButton(onClick = onPlus) {
+                    Icon(Icons.Filled.Add, contentDescription = "Add ${die.label}")
+                }
             }
         }
     }
@@ -178,7 +194,8 @@ fun NameDialog(
     var name by remember { mutableStateOf("") }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = { Text(title, color = MaterialTheme.colorScheme.onSurface) },
         text = {
             OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text("Name") })
         },
