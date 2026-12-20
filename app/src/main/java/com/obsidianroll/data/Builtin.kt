@@ -125,8 +125,8 @@ object Builtins {
 
     fun defaultCounters(): List<Counter> = listOf(
         Counter(id = "counter-health", name = "Health", value = 5, max = 5),
-        Counter(id = "counter-spirit", name = "Spirit", value = 5, max = 5),
         Counter(id = "counter-supply", name = "Supply", value = 5, max = 5),
+        Counter(id = "counter-spirit", name = "Spirit", value = 5, max = 5),
     )
 }
 

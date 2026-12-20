@@ -38,6 +38,15 @@ data class Preset(
     val groups: List<DiceGroup> = emptyList(),
 )
 
+/** One aligned row of a dice roll callout, e.g. action ▣4 +2 = 6. */
+@Serializable
+data class DiceRow(
+    val label: String,
+    val dice: List<Int> = emptyList(),
+    val bonus: Int? = null,
+    val total: Int? = null,
+)
+
 @Serializable
 data class RollLogEntry(
     val id: String,
@@ -47,6 +56,7 @@ data class RollLogEntry(
     val detail: String,
     val verdict: String? = null,
     val isMatch: Boolean = false,
+    val rows: List<DiceRow> = emptyList(),
 ) {
     companion object {
         const val KIND_FREE = "free"

@@ -20,6 +20,7 @@ import com.obsidianroll.data.AppState
 import com.obsidianroll.data.AppStore
 import com.obsidianroll.data.Character
 import com.obsidianroll.data.Counter
+import com.obsidianroll.data.DiceRow
 import com.obsidianroll.data.JournalItem
 import com.obsidianroll.data.Move
 import com.obsidianroll.data.MoveMode
@@ -80,6 +81,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 kind = RollLogEntry.KIND_FREE,
                 label = label,
                 detail = describeFree(result),
+                rows = result.groups.map { g ->
+                    DiceRow(
+                        label = g.group.label(),
+                        dice = g.rolls.map { it.value },
+                        bonus = g.group.modifier.takeIf { m -> m != 0 },
+                        total = g.typeTotal,
+                    )
+                },
             )
         )
         return result
@@ -141,6 +150,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             add("challenge=[${roll.die1},${roll.die2}]")
             add("score=${roll.actionScore}")
         }
+        val bonus = statBonus + roll.momentumAdd
         logAndCapture(
             RollLogEntry(
                 id = UUID.randomUUID().toString(),
@@ -150,6 +160,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 detail = parts.joinToString(" "),
                 verdict = roll.verdict.label,
                 isMatch = roll.isMatch,
+                rows = buildList {
+                    if (roll.actionDie != null) {
+                        add(DiceRow("action", listOf(roll.actionDie), bonus.takeIf { b -> b != 0 }, roll.actionScore))
+                    } else {
+                        add(DiceRow("progress", total = roll.actionScore))
+                    }
+                    add(DiceRow("challenge", listOf(roll.die1, roll.die2)))
+                },
             )
         )
     }
@@ -171,6 +189,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 detail = "d100=${result.value} (${result.tens}|${result.units})${if (result.isMatch) " · match" else ""}",
                 verdict = if (result.isYes) "Yes" else "No",
                 isMatch = result.isMatch,
+                rows = listOf(DiceRow("d100", listOf(result.value))),
             )
         )
         return result
@@ -214,6 +233,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteSession(id: String) = viewModelScope.launch { store.deleteSession(id) }
+
+    fun updateStory(sessionId: String, itemId: String, text: String) = mutateSession(sessionId) { session ->
+        session.copy(items = session.items.map { item ->
+            if (item is JournalItem.Story && item.id == itemId) item.copy(text = text.trim()) else item
+        })
+    }
+
+    fun deleteStory(sessionId: String, itemId: String) = mutateSession(sessionId) { session ->
+        session.copy(items = session.items.filterNot { item -> item.id == itemId })
+    }
 
     private fun mutateSession(id: String, transform: (Session) -> Session) {
         viewModelScope.launch {
