@@ -44,11 +44,11 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          APK: obsidian-roll-v${{ steps.version.outputs.version }}.apk
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          APK="obsidian-roll-v${VERSION}.apk"
-          SHA="${GITHUB_SHA::7}"
-          gh release view latest || gh release create latest --title "Latest build" --notes "Fresh APK from main."
+          SHA="${GITHUB_SHA:0:7}"
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes "Fresh APK from main."
           # move the latest tag to this exact commit so the Source code (zip/tar)
           # archives always match the APK in this release
           git tag -f latest "$GITHUB_SHA"
@@ -60,8 +60,11 @@ jobs:
             fi
           done
           gh release upload latest "$APK" --clobber
-          gh release edit latest \
-            --title "Obsidian Roll v${VERSION}" \
-            --notes "Fresh APK from \`main\` at commit \`$SHA\` — the Source code archives below match this exact build.
+          cat > /tmp/release-notes.md <<NOTES
+          Obsidian Roll v${VERSION} — fresh APK from main at commit ${SHA}.
+          The Source code archives on this release match this exact build.
 
-Install: download \`$APK\`, tap it, allow unknown apps. Uninstall the old version first if the signature ever differs."
+          Install: download ${APK}, tap it, allow unknown apps.
+          Uninstall the old version first if the signature ever differs.
+          NOTES
+          gh release edit latest --title "Obsidian Roll v${VERSION}" --notes-file /tmp/release-notes.md
