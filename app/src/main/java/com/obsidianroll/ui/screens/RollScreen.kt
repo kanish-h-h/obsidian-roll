@@ -51,6 +51,7 @@ fun RollScreen(vm: AppViewModel) {
     var modifier by rememberSaveable { mutableStateOf("") }
     var result by remember { mutableStateOf<RollResult?>(null) }
     var saveDialog by remember { mutableStateOf(false) }
+    val groups = buildGroups(counts, modifier.toIntOrNull() ?: 0)
 
     Column(
         Modifier
@@ -73,7 +74,6 @@ fun RollScreen(vm: AppViewModel) {
             modifier = Modifier.fillMaxWidth(),
         )
 
-        val groups = buildGroups(counts, modifier.toIntOrNull() ?: 0)
         val preview = if (groups.isEmpty()) "—" else DiceEngine.format(groups)
 
         Button(

@@ -52,7 +52,7 @@ fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifie
                 BitmapFactory.decodeFile(path, bounds)
                 val sample = maxOf(1, bounds.outWidth / 1080)
                 BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-            }?.asImageBitmap()
+            }.getOrNull()?.asImageBitmap()
         }
     }
     val bg = Color(theme.background)
