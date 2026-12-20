@@ -45,8 +45,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="obsidian-roll-v${{ steps.version.outputs.version }}.apk"
-          gh release view latest || gh release create latest --title "Latest build" --notes "Fresh APK from main. Install: download, tap, allow unknown apps."
+          VERSION="${{ steps.version.outputs.version }}"
+          APK="obsidian-roll-v${VERSION}.apk"
+          SHA="${GITHUB_SHA::7}"
+          gh release view latest || gh release create latest --title "Latest build" --notes "Fresh APK from main."
+          # move the latest tag to this exact commit so the Source code (zip/tar)
+          # archives always match the APK in this release
+          git tag -f latest "$GITHUB_SHA"
+          git push --force origin latest
           # drop outdated apks so the release always carries exactly the current one
           for asset in $(gh release view latest --json assets --jq '.assets[].name'); do
             if [ "$asset" != "$APK" ]; then
@@ -54,3 +60,8 @@ jobs:
             fi
           done
           gh release upload latest "$APK" --clobber
+          gh release edit latest \
+            --title "Obsidian Roll v${VERSION}" \
+            --notes "Fresh APK from \`main\` at commit \`$SHA\` — the Source code archives below match this exact build.
+
+Install: download \`$APK\`, tap it, allow unknown apps. Uninstall the old version first if the signature ever differs."
