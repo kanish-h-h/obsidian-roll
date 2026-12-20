@@ -20,6 +20,7 @@ enum class DieType(val sides: Int, val label: String) {
 }
 
 /** One line of a dice recipe, e.g. `2d10 + 1` is DiceGroup(D10, 2, modifier = 1). */
+@kotlinx.serialization.Serializable
 data class DiceGroup(
     val die: DieType,
     val count: Int,

@@ -175,7 +175,7 @@ private fun MoveCard(
     onEdit: () -> Unit,
 ) {
     var roll by remember(move.id) { mutableStateOf<ChallengeRoll?>(null) }
-    var selectedStat by remember(move.id) { mutableStateOf((move.mode as? MoveMode.Stat)?.stat ?: Stat.EDGE) }
+    var selectedStat by remember(move.id) { mutableStateOf((move.mode as? MoveMode.Action)?.stat ?: Stat.EDGE) }
     var addMomentum by remember(move.id) { mutableStateOf(false) }
     var selectedTrackId by rememberSaveable(move.id) { mutableStateOf("") }
 
@@ -198,7 +198,7 @@ private fun MoveCard(
             )
 
             when (val mode = move.mode) {
-                is MoveMode.Stat -> {
+                is MoveMode.Action -> {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Stat.entries.forEach { stat ->
                             FilterChip(
@@ -259,7 +259,7 @@ private fun MoveCard(
             roll?.let { r ->
                 VerdictCard(
                     roll = r,
-                    onBurn = if (move.mode is MoveMode.Stat && vm.state.value.momentum > 0) {
+                    onBurn = if (move.mode is MoveMode.Action && vm.state.value.momentum > 0) {
                         { roll = vm.burnMomentum(r, move.name, vm.state.value.character.stats[selectedStat] ?: 0) }
                     } else null,
                 )
@@ -281,13 +281,13 @@ private fun MoveEditorDialog(
     var description by remember { mutableStateOf(initial?.description ?: "") }
     var modeKind by remember { mutableStateOf(
         when (initial?.mode) {
-            is MoveMode.Stat -> 0
+            is MoveMode.Action -> 0
             is MoveMode.Progress -> 1
             is MoveMode.Free -> 2
             null -> 0
         }
     ) }
-    var stat by remember { mutableStateOf((initial?.mode as? MoveMode.Stat)?.stat) }
+    var stat by remember { mutableStateOf((initial?.mode as? MoveMode.Action)?.stat) }
     var formula by remember { mutableStateOf((initial?.mode as? MoveMode.Free)?.formula ?: "1d6") }
 
     androidx.compose.material3.AlertDialog(
@@ -328,7 +328,7 @@ private fun MoveEditorDialog(
             Button(onClick = {
                 if (name.isBlank()) return@Button
                 val mode = when (modeKind) {
-                    0 -> MoveMode.Stat(stat)
+                    0 -> MoveMode.Action(stat)
                     1 -> MoveMode.Progress("")
                     else -> MoveMode.Free(formula)
                 }

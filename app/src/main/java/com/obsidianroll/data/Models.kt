@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 sealed interface MoveMode {
     /** Classic action roll: 1d6 + chosen stat vs 2d10. [stat] null = player picks at roll time. */
     @Serializable
-    data class Stat(val stat: Stat? = null) : MoveMode
+    data class Action(val stat: Stat? = null) : MoveMode
 
     /** Progress move: 2d10 vs the score of a named track. */
     @Serializable
@@ -27,7 +27,7 @@ data class Move(
     val name: String,
     val category: String = "Custom",
     val description: String = "",
-    val mode: MoveMode = MoveMode.Stat(),
+    val mode: MoveMode = MoveMode.Action(),
     val builtin: Boolean = false,
 )
 
