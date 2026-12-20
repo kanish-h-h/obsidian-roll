@@ -1,0 +1,216 @@
+package com.obsidianroll.ui.components
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.obsidianroll.core.dice.DieType
+import com.obsidianroll.core.dice.GroupRoll
+import com.obsidianroll.core.dice.RollResult
+import com.obsidianroll.core.ironsworn.ChallengeRoll
+import com.obsidianroll.core.ironsworn.Verdict
+import com.obsidianroll.data.BackgroundStyle
+import com.obsidianroll.data.ProgressTrack
+import com.obsidianroll.data.ThemeDef
+
+/**
+ * Full-screen backdrop: the user's own picture when one is chosen (auto-fitted and
+ * dimmed with the theme's scrim so all text stays readable), otherwise a themed
+ * procedural gradient scene.
+ */
+@Composable
+fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifier = Modifier) {
+    val bitmap = remember(customImagePath) {
+        customImagePath?.let { path ->
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(path, bounds)
+                val sample = maxOf(1, bounds.outWidth / 1080)
+                BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+            }?.asImageBitmap()
+        }
+    }
+    val bg = Color(theme.background)
+    Box(modifier) {
+        if (bitmap != null) {
+            Image(bitmap = bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                val (top, mid) = when (theme.backgroundStyle) {
+                    BackgroundStyle.STONE -> bg.shift(0.05f) to bg
+                    BackgroundStyle.FOREST -> Color(0xFF16241B) to bg
+                    BackgroundStyle.ICE -> Color(0xFF182636) to bg
+                    BackgroundStyle.EMBER -> Color(0xFF2A150F) to bg
+                }
+                drawRect(Brush.verticalGradient(listOf(top, mid, bg)))
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(theme.primary).copy(alpha = 0.22f), Color.Transparent),
+                        center = Offset(size.width * 0.85f, size.height * 0.12f),
+                        radius = size.width * 0.9f,
+                    ),
+                    radius = size.width * 0.9f,
+                    center = Offset(size.width * 0.85f, size.height * 0.12f),
+                )
+            }
+        }
+        Box(Modifier.fillMaxSize().background(bg.copy(alpha = if (bitmap != null) theme.scrimAlpha else 0.35f)))
+    }
+}
+
+private fun Color.shift(f: Float): Color =
+    Color((red + f).coerceIn(0f, 1f), (green + f).coerceIn(0f, 1f), (blue + f).coerceIn(0f, 1f), alpha)
+
+/** A single rolled die, rendered as a rune-carved token. */
+@Composable
+fun DieFace(die: DieType, value: Int?, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(die.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text(
+                value?.toString() ?: "–",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+    }
+}
+
+/** Result of a free roll: each die type gets its own row and its own sum. */
+@Composable
+fun RollResultCard(result: RollResult, modifier: Modifier = Modifier) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), modifier = modifier) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(result.formulaLabel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
+            result.groups.forEach { group -> GroupRow(group) }
+        }
+    }
+}
+
+@Composable
+private fun GroupRow(group: GroupRoll) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(group.group.label(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            group.rolls.take(12).forEach { rolled -> DieFace(rolled.die, rolled.value) }
+            if (group.rolls.size > 12) {
+                Text("…", modifier = Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Text(
+            "sum = ${group.typeTotal}",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/** Strong/Weak/Miss verdict for an action or progress roll. */
+@Composable
+fun VerdictCard(roll: ChallengeRoll, onBurn: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+    val verdictColor = when (roll.verdict) {
+        Verdict.STRONG_HIT -> MaterialTheme.colorScheme.tertiary
+        Verdict.WEAK_HIT -> MaterialTheme.colorScheme.secondary
+        Verdict.MISS -> MaterialTheme.colorScheme.error
+    }
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        border = androidx.compose.foundation.BorderStroke(2.dp, verdictColor.copy(alpha = 0.6f)),
+        modifier = modifier,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(roll.verdict.label, style = MaterialTheme.typography.headlineSmall, color = verdictColor)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                roll.actionDie?.let {
+                    DieFace(DieType.D6, it)
+                    Text("+", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                DieFace(DieType.D10, roll.die1)
+                DieFace(DieType.D10, roll.die2)
+                if (roll.isMatch) {
+                    Surface(shape = RoundedCornerShape(8.dp), color = verdictColor.copy(alpha = 0.2f)) {
+                        Text("MATCH", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = verdictColor)
+                    }
+                }
+            }
+            Text(
+                "Action score: ${roll.actionScore}" + if (roll.burned) " (burned momentum)" else "",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(roll.verdictDetail(), style = MaterialTheme.typography.bodyLarge)
+            if (onBurn != null && !roll.burned) {
+                androidx.compose.material3.Button(onClick = onBurn) {
+                    Text("Burn Momentum")
+                }
+            }
+        }
+    }
+}
+
+/** IronSworn progress track: 10 boxes of 4 ticks. */
+@Composable
+fun ProgressBoxes(track: ProgressTrack, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        track.boxes.forEach { ticksInBox ->
+            Box(
+                Modifier
+                    .size(width = 24.dp, height = 30.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.tertiary.copy(alpha = ticksInBox * 0.22f), RoundedCornerShape(6.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(ticksInBox.toString(), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.secondary,
+        letterSpacing = 2.sp,
+        modifier = modifier.padding(top = 20.dp, bottom = 8.dp),
+    )
+}
