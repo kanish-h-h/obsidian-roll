@@ -32,25 +32,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.obsidianroll.data.BuiltinThemes
 import com.obsidianroll.data.Move
+import com.obsidianroll.data.Settings
+import com.obsidianroll.data.WALLPAPERS
 import com.obsidianroll.ui.AppViewModel
 import com.obsidianroll.ui.components.DropdownField
 import com.obsidianroll.ui.components.SectionHeader
 import java.io.File
 
 /**
- * More: theme picker (dropdown), background picture, sound/vibration, the move
- * editor (moved here so the Moves tab stays a clean reference), and backups.
+ * The Codex: theme + background scenes, feedback, the move editor (organized by
+ * category), backups, and the colophon.
  */
 @Composable
-fun SettingsScreen(vm: AppViewModel) {
-    val state = vm.state.collectAsState()
-    val settings = state.value.settings
+fun CodexScreen(vm: AppViewModel) {
+    val state = vm.state.collectAsState().value
+    val settings = state.settings
     val context = LocalContext.current
     var editingMove by remember { mutableStateOf<Move?>(null) }
-    var addingMove by remember { mutableStateOf(false) }
+    var showNewMove by remember { mutableStateOf(false) }
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
@@ -82,7 +85,7 @@ fun SettingsScreen(vm: AppViewModel) {
             }.getOrNull()?.let { vm.importJson(it) }
         }
     }
-    val importMime = arrayOf("application/json", "text/plain", "application/octet-stream")
+    val importMimes = arrayOf("application/json", "text/plain", "application/octet-stream")
 
     Column(
         Modifier
@@ -97,68 +100,90 @@ fun SettingsScreen(vm: AppViewModel) {
             options = BuiltinThemes.all,
             selected = BuiltinThemes.byId(settings.themeId) ?: BuiltinThemes.IRONSWORN,
             optionLabel = { it.name },
-            onSelect = { vm.updateSettings { s -> s.copy(themeId = it.id) } },
+            onSelect = { theme -> vm.updateSettings { it.copy(themeId = theme.id) } },
         )
 
-        SectionHeader("Background Picture")
+        SectionHeader("Background")
+        DropdownField(
+            label = "Wallpaper scene",
+            options = listOf(Settings.AUTO_BACKGROUND, Settings.PROCEDURAL_BACKGROUND) + WALLPAPERS.map { it.id },
+            selected = settings.backgroundScene,
+            optionLabel = { scene ->
+                when (scene) {
+                    Settings.AUTO_BACKGROUND -> "Auto — follow the region theme"
+                    Settings.PROCEDURAL_BACKGROUND -> "None — procedural art only"
+                    else -> WALLPAPERS.firstOrNull { it.id == scene }?.label ?: scene
+                }
+            },
+            onSelect = { scene -> vm.updateSettings { it.copy(backgroundScene = scene) } },
+        )
+        Text(
+            "Every region theme carries its own wallpaper. Force a specific one here — " +
+                "or pick your own picture below, which always wins.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
                 pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }) {
                 Icon(Icons.Filled.Image, contentDescription = null)
-                Text("  Choose picture")
+                Text("  Your own picture")
             }
             if (settings.customBackgroundPath != null) {
                 TextButton(onClick = { vm.setCustomBackground(null) }) { Text("Remove") }
             }
         }
-        Text(
-            if (settings.customBackgroundPath == null) "Using the themed scene. Pick any picture from your device and the UI adjusts its scrim to stay readable."
-            else "Custom picture applied.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
 
         SectionHeader("Feedback")
         ToggleRow("Sound effects", settings.sound) { v -> vm.updateSettings { it.copy(sound = v) } }
         ToggleRow("Vibration", settings.vibrate) { v -> vm.updateSettings { it.copy(vibrate = v) } }
 
-        SectionHeader("Edit Moves")
-        state.value.moves.forEach { move ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(move.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                        Text(move.category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    FilledIconButton(onClick = { editingMove = move }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit ${move.name}")
+        SectionHeader("Moves")
+        val categories = state.moves.map { it.category }.distinct()
+        categories.forEach { category ->
+            Text(
+                category,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+            )
+            state.moves.filter { it.category == category }.forEach { move ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            move.name,
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        FilledIconButton(onClick = { editingMove = move }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Edit ${move.name}")
+                        }
                     }
                 }
             }
         }
-        OutlinedButton(onClick = { addingMove = true }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { showNewMove = true }, modifier = Modifier.padding(top = 8.dp)) {
             Icon(Icons.Filled.Add, contentDescription = null)
             Text("  New move")
         }
-        OutlinedButton(onClick = { vm.restoreBuiltinMoves() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Restore built-in IronSworn moves")
+        OutlinedButton(onClick = { vm.restoreBuiltinMoves() }) {
+            Text("Restore built-in Ironsworn moves")
         }
 
-        SectionHeader("Backup & Portability")
+        SectionHeader("Backups")
         OutlinedButton(onClick = { exportDoc.launch("obsidian-roll-backup.json") }, modifier = Modifier.fillMaxWidth()) {
             Text("Export everything as JSON")
         }
-        OutlinedButton(onClick = { importDoc.launch(importMime) }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { importDoc.launch(importMimes) }, modifier = Modifier.fillMaxWidth()) {
             Text("Import from JSON backup")
         }
 
-        Text(
-            "Obsidian Roll v0.1.1 — a dice companion for solo IronSworn. Rules text is CC-BY Shawn Tomkin's Ironsworn; this app is an unofficial tool.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 16.dp),
-        )
+        Colophon()
     }
 
     if (editingMove != null) {
@@ -175,15 +200,38 @@ fun SettingsScreen(vm: AppViewModel) {
             },
         )
     }
-    if (addingMove) {
+    if (showNewMove) {
         MoveEditorDialog(
             initial = null,
-            onDismiss = { addingMove = false },
+            onDismiss = { showNewMove = false },
             onSave = {
                 vm.upsertMove(it)
-                addingMove = false
+                showNewMove = false
             },
             onDelete = null,
+        )
+    }
+}
+
+@Composable
+private fun Colophon() {
+    Column(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            "Obsidian Roll",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+        Text(
+            "v0.2.0 · a solo companion for the Ironlands",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "Unofficial fan tool. Ironsworn is created by Shawn Tomkin\nand licensed Creative Commons BY 4.0 — ironswornrpg.com",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp),
         )
     }
 }

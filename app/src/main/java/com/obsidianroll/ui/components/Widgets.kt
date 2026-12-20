@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,13 +43,20 @@ import com.obsidianroll.data.ProgressTrack
 import com.obsidianroll.data.ThemeDef
 
 /**
- * Full-screen backdrop: the user's own picture when one is chosen (auto-fitted and
- * dimmed with the theme's scrim so all text stays readable), otherwise a themed
- * procedural gradient scene.
+ * Full-screen backdrop. Priority: user photo -> chosen scene -> the theme's bundled
+ * region wallpaper -> procedural gradient. A theme-tinted scrim plus a bottom
+ * gradient keep every text readable on any of them.
  */
 @Composable
-fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifier = Modifier) {
-    val bitmap = remember(customImagePath) {
+fun ThemeBackground(
+    theme: ThemeDef,
+    customImagePath: String?,
+    backgroundScene: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    val photo = remember(customImagePath) {
         customImagePath?.let { path ->
             runCatching {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -58,10 +66,30 @@ fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifie
             }.getOrNull()?.asImageBitmap()
         }
     }
+
+    val wallpaperName = when {
+        backgroundScene == com.obsidianroll.data.Settings.PROCEDURAL_BACKGROUND -> null
+        backgroundScene != com.obsidianroll.data.Settings.AUTO_BACKGROUND -> backgroundScene
+        else -> theme.wallpaper
+    }
+    val wallpaper = remember(wallpaperName) {
+        wallpaperName?.let { name ->
+            val id = context.resources.getIdentifier(name, "drawable", context.packageName)
+            if (id != 0) id else null
+        }
+    }
+
     val bg = Color(theme.background)
     Box(modifier) {
-        if (bitmap != null) {
-            Image(bitmap = bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (photo != null) {
+            Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else if (wallpaper != null) {
+            Image(
+                painterResource(wallpaper),
+                null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
         } else {
             Canvas(Modifier.fillMaxSize()) {
                 val (top, mid) = when (theme.backgroundStyle) {
@@ -83,7 +111,22 @@ fun ThemeBackground(theme: ThemeDef, customImagePath: String?, modifier: Modifie
                 )
             }
         }
-        Box(Modifier.fillMaxSize().background(bg.copy(alpha = if (bitmap != null) theme.scrimAlpha else 0.35f)))
+        val scrimAlpha = when {
+            photo != null -> theme.scrimAlpha
+            wallpaper != null -> 0.58f
+            else -> 0.35f
+        }
+        Box(Modifier.fillMaxSize().background(bg.copy(alpha = scrimAlpha)))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.72f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.5f),
+                    )
+                )
+        )
     }
 }
 
@@ -212,10 +255,11 @@ fun ProgressBoxes(track: ProgressTrack, modifier: Modifier = Modifier) {
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text.uppercase(),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.secondary,
-        letterSpacing = 2.sp,
-        modifier = modifier.padding(top = 20.dp, bottom = 8.dp),
+        letterSpacing = 2.5.sp,
+        modifier = modifier.padding(top = 26.dp, bottom = 10.dp),
     )
 }
 

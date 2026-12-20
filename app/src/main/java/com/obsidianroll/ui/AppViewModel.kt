@@ -15,15 +15,17 @@ import com.obsidianroll.core.ironsworn.OracleOdds
 import com.obsidianroll.core.ironsworn.OracleResult
 import com.obsidianroll.core.ironsworn.Stat
 import com.obsidianroll.core.ironsworn.Verdict
+import com.obsidianroll.data.AllData
 import com.obsidianroll.data.AppState
 import com.obsidianroll.data.AppStore
-import com.obsidianroll.data.AllData
 import com.obsidianroll.data.Character
 import com.obsidianroll.data.Counter
+import com.obsidianroll.data.JournalItem
 import com.obsidianroll.data.Move
 import com.obsidianroll.data.MoveMode
 import com.obsidianroll.data.ProgressTrack
 import com.obsidianroll.data.RollLogEntry
+import com.obsidianroll.data.Session
 import com.obsidianroll.data.Settings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +33,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -38,48 +43,63 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = AppStore(app)
     private val feedback = FeedbackManager(app)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
 
     val state: StateFlow<AppState> = store.state
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppState())
 
     private fun now() = System.currentTimeMillis()
-    private fun feedback() = state.value.settings
 
-    // ── Free rolling ──────────────────────────────────────────────
+    private fun feedbackSettings() = state.value.settings
 
-    fun rollFree(groups: List<DiceGroup>, label: String = "Free roll"): RollResult {
+    /**
+     * Persist a roll to history and, when a session chronicle is active with
+     * auto-capture on, append it to that session's story timeline.
+     */
+    private fun logAndCapture(entry: RollLogEntry) {
+        viewModelScope.launch {
+            store.log(entry)
+            val active = state.value.activeSession ?: return@launch
+            if (!active.autoCapture) return@launch
+            store.upsertSession(active.copy(items = active.items + JournalItem.Roll(entry = entry, id = entry.id)))
+        }
+    }
+
+    // ── Free dice ─────────────────────────────────────────────────
+
+    fun rollFree(groups: List<DiceGroup>, label: String = "Dice"): RollResult {
         val result = DiceEngine.roll(groups)
-        feedback().let {
+        feedbackSettings().let {
             feedback.play(GameSound.ROLL, it.sound)
             feedback.vibrate(it.vibrate)
         }
-        viewModelScope.launch {
-            store.log(
-                RollLogEntry(
-                    id = UUID.randomUUID().toString(), atEpochMillis = now(),
-                    kind = RollLogEntry.KIND_FREE, label = label,
-                    detail = describeFree(result),
-                )
+        logAndCapture(
+            RollLogEntry(
+                id = UUID.randomUUID().toString(),
+                atEpochMillis = now(),
+                kind = RollLogEntry.KIND_FREE,
+                label = label,
+                detail = describeFree(result),
             )
-        }
+        )
         return result
     }
 
     private fun describeFree(result: RollResult): String =
         result.groups.joinToString(" · ") { g ->
-            "${g.group.label()}: ${g.rolls.joinToString(",") { r -> r.value.toString() }}" +
+            "${g.group.label()}: ${g.rolls.joinToString(",") { it.value.toString() }}" +
                 (if (g.group.modifier != 0) " (mod ${g.group.modifier})" else "") +
                 " = ${g.typeTotal}"
         }
 
-    // ── IronSworn moves ───────────────────────────────────────────
+    // ── Ironsworn moves ───────────────────────────────────────────
 
     fun rollMove(move: Move, stat: Stat?, useMomentum: Boolean): ChallengeRoll {
         val s = state.value
-        val bonus = if (move.mode is MoveMode.Action) stat?.let { state.value.character.stats[it] ?: 0 } ?: 0 else 0
-        val roll = IronSworn.actionRoll(statBonus = bonus, momentum = s.momentum, addMomentum = useMomentum && s.momentum > 0)
+        val bonus = if (move.mode is MoveMode.Action) stat?.let { s.character.stats[it] ?: 0 } ?: 0 else 0
+        val roll = IronSworn.actionRoll(bonus, s.momentum, useMomentum && s.momentum > 0)
         announce(roll)
-        logMove(move.name, roll, statBonus = bonus)
+        logMove(move.name, roll, bonus)
         return roll
     }
 
@@ -89,19 +109,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val burned = IronSworn.burnMomentum(previous, momentum)
         viewModelScope.launch { store.setMomentum(state.value.settings.momentumReset) }
         announce(burned)
-        logMove("$moveLabel (burned momentum)", burned, statBonus = statBonus)
+        logMove("$moveLabel (momentum burned)", burned, statBonus)
         return burned
     }
 
     fun rollProgress(track: ProgressTrack, moveLabel: String): ChallengeRoll {
         val roll = IronSworn.progressRoll(track.score)
         announce(roll)
-        logMove("$moveLabel — ${track.name} (${track.score})", roll, statBonus = 0)
+        logMove("$moveLabel — ${track.name} (${track.score})", roll, 0)
         return roll
     }
 
     private fun announce(roll: ChallengeRoll) {
-        val s = feedback()
+        val s = feedbackSettings()
         feedback.vibrate(s.vibrate, strong = true)
         feedback.play(
             when (roll.verdict) {
@@ -114,48 +134,132 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun logMove(label: String, roll: ChallengeRoll, statBonus: Int) {
-        viewModelScope.launch {
-            val parts = buildList {
-                roll.actionDie?.let { add("d6=$it") }
-                if (statBonus != 0) add("stat=$statBonus")
-                if (roll.momentumAdd != 0) add("mom=${roll.momentumAdd}")
-                add("challenge=[${roll.die1},${roll.die2}]")
-                add("score=${roll.actionScore}")
-            }
-            store.log(
-                RollLogEntry(
-                    id = UUID.randomUUID().toString(), atEpochMillis = now(),
-                    kind = RollLogEntry.KIND_MOVE, label = label,
-                    detail = parts.joinToString(" "),
-                    verdict = roll.verdict.label, isMatch = roll.isMatch,
-                )
-            )
+        val parts = buildList {
+            roll.actionDie?.let { add("d6=$it") }
+            if (statBonus != 0) add("stat=+$statBonus")
+            if (roll.momentumAdd != 0) add("momentum+${roll.momentumAdd}")
+            add("challenge=[${roll.die1},${roll.die2}]")
+            add("score=${roll.actionScore}")
         }
+        logAndCapture(
+            RollLogEntry(
+                id = UUID.randomUUID().toString(),
+                atEpochMillis = now(),
+                kind = RollLogEntry.KIND_MOVE,
+                label = label,
+                detail = parts.joinToString(" "),
+                verdict = roll.verdict.label,
+                isMatch = roll.isMatch,
+            )
+        )
     }
 
-    // ── Oracle ────────────────────────────────────────────────────
+    // ── Oracle ─────────────────────────────────────────────────────
 
     fun rollOracle(odds: OracleOdds, question: String): OracleResult {
         val result = Oracle.roll(odds)
-        feedback().let {
+        feedbackSettings().let {
             feedback.play(GameSound.IMPACT, it.sound)
             feedback.vibrate(it.vibrate)
         }
-        viewModelScope.launch {
-            store.log(
-                RollLogEntry(
-                    id = UUID.randomUUID().toString(), atEpochMillis = now(),
-                    kind = RollLogEntry.KIND_ORACLE,
-                    label = question.ifBlank { "Ask the Oracle (${odds.label})" },
-                    detail = "d100=${result.value} (${result.tens}|${result.units})${if (result.isMatch) " MATCH" else ""}",
-                    verdict = if (result.isYes) "Yes" else "No", isMatch = result.isMatch,
-                )
+        logAndCapture(
+            RollLogEntry(
+                id = UUID.randomUUID().toString(),
+                atEpochMillis = now(),
+                kind = RollLogEntry.KIND_ORACLE,
+                label = question.ifBlank { "Ask the Oracle (${odds.label})" },
+                detail = "d100=${result.value} (${result.tens}|${result.units})${if (result.isMatch) " · match" else ""}",
+                verdict = if (result.isYes) "Yes" else "No",
+                isMatch = result.isMatch,
             )
-        }
+        )
         return result
     }
 
-    // ── Momentum / character / tracks / counters / presets / moves ──
+    // ── Chronicle sessions ─────────────────────────────────────────
+
+    fun newSession(title: String?) {
+        val n = state.value.sessions.size + 1
+        val session = Session(
+            id = UUID.randomUUID().toString(),
+            title = title?.trim()?.ifBlank { null } ?: "Session $n",
+            startedAt = now(),
+        )
+        viewModelScope.launch {
+            store.upsertSession(session)
+            store.setActiveSession(session.id)
+        }
+    }
+
+    fun renameSession(id: String, title: String) = mutateSession(id) { it.copy(title = title.trim()) }
+
+    fun addStory(sessionId: String, text: String) {
+        if (text.isBlank()) return
+        mutateSession(sessionId) {
+            it.copy(items = it.items + JournalItem.Story(UUID.randomUUID().toString(), now(), text.trim()))
+        }
+    }
+
+    fun setAutoCapture(sessionId: String, enabled: Boolean) =
+        mutateSession(sessionId) { it.copy(autoCapture = enabled) }
+
+    fun endSession(sessionId: String) {
+        mutateSession(sessionId) { it.copy(endedAt = now()) }
+        viewModelScope.launch { store.setActiveSession(null) }
+    }
+
+    fun reopenSession(sessionId: String) {
+        mutateSession(sessionId) { it.copy(endedAt = null) }
+        viewModelScope.launch { store.setActiveSession(sessionId) }
+    }
+
+    fun deleteSession(id: String) = viewModelScope.launch { store.deleteSession(id) }
+
+    private fun mutateSession(id: String, transform: (Session) -> Session) {
+        viewModelScope.launch {
+            val session = state.value.sessions.firstOrNull { it.id == id } ?: return@launch
+            store.upsertSession(transform(session))
+        }
+    }
+
+    /** Clean Markdown export: story paragraphs with rolls as styled quotes. */
+    fun exportSessionMarkdown(sessionId: String, onReady: (String) -> Unit) {
+        viewModelScope.launch {
+            val s = state.value
+            val session = s.sessions.firstOrNull { it.id == sessionId } ?: return@launch
+            val md = buildString {
+                appendLine("# ${session.title}")
+                val date = dateFormat.format(Date(session.startedAt))
+                val status = if (session.endedAt == null) "open" else "ended"
+                appendLine("*$date · ${session.rollCount} rolls · $status*")
+                appendLine()
+                for (item in session.items) {
+                    when (item) {
+                        is JournalItem.Story -> {
+                            appendLine(item.text)
+                            appendLine()
+                        }
+                        is JournalItem.Roll -> {
+                            val e = item.entry
+                            val icon = when (e.kind) {
+                                RollLogEntry.KIND_ORACLE -> "🔮"
+                                RollLogEntry.KIND_FREE -> "🎲"
+                                else -> "⚔️"
+                            }
+                            appendLine("> $icon **${e.label}**")
+                            appendLine(">")
+                            appendLine("> ${e.detail}")
+                            if (e.verdict != null) appendLine("> **${e.verdict}${if (e.isMatch) " · match" else ""}**")
+                            appendLine()
+                        }
+                    }
+                }
+            }
+            onReady(md.toString())
+        }
+    }
+
+    // ── everything else ─────────────────────────────────────────────
 
     fun setMomentum(value: Int) = viewModelScope.launch { store.setMomentum(value.coerceIn(-10, state.value.settings.momentumMax)) }
     fun setCharacter(character: Character) = viewModelScope.launch { store.setCharacter(character) }
@@ -184,7 +288,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         try {
             store.import(json.decodeFromString<AllData>(raw))
         } catch (_: Exception) {
-            // invalid file: ignore; nothing changes
+            // invalid file: nothing changes
         }
     }
 }

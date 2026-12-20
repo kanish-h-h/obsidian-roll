@@ -4,7 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,7 +55,7 @@ fun RollScreen(vm: AppViewModel) {
         mutableStateMapOf<DieType, Int>().apply { DieType.entries.forEach { put(it, 0) } }
     }
     var modifier by rememberSaveable { mutableStateOf("") }
-    var result by remember { mutableStateOf<RollResult?>(null) }
+    var recentRolls by remember { mutableStateOf(listOf<RollResult>()) }
     var saveDialog by remember { mutableStateOf(false) }
     val groups = buildGroups(counts, modifier.toIntOrNull() ?: 0)
     val presets = vm.state.collectAsState().value.presets
@@ -89,7 +93,12 @@ fun RollScreen(vm: AppViewModel) {
 
         val preview = if (groups.isEmpty()) "—" else DiceEngine.format(groups)
         Button(
-            onClick = { if (groups.isNotEmpty()) result = vm.rollFree(groups) },
+            onClick = {
+                if (groups.isNotEmpty()) {
+                    val rolled = vm.rollFree(groups)
+                    recentRolls = (listOf(rolled) + recentRolls).take(12)
+                }
+            },
             enabled = groups.isNotEmpty(),
             modifier = Modifier
                 .fillMaxWidth()
@@ -98,7 +107,18 @@ fun RollScreen(vm: AppViewModel) {
             Text("ROLL  ·  $preview", style = MaterialTheme.typography.titleMedium)
         }
 
-        result?.let { RollResultCard(it) }
+        recentRolls.firstOrNull()?.let { RollResultCard(it, Modifier.fillMaxWidth()) }
+
+        if (recentRolls.size > 1) {
+            SectionHeader("Earlier Throws")
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(recentRolls.drop(1)) { past ->
+                    PastRollCard(past)
+                }
+            }
+        }
 
         if (presets.isNotEmpty()) {
             SectionHeader("Saved Presets")
@@ -109,8 +129,11 @@ fun RollScreen(vm: AppViewModel) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AssistChip(
-                            onClick = { result = vm.rollFree(preset.groups, label = preset.name) },
-                            label = { Text(preset.name, color = MaterialTheme.colorScheme.onSurface) },
+                            onClick = {
+                        val rolled = vm.rollFree(preset.groups, label = preset.name)
+                            recentRolls = (listOf(rolled) + recentRolls).take(12)
+                        },
+                        label = { Text(preset.name, color = MaterialTheme.colorScheme.onSurface) },
                         )
                         Text(
                             DiceEngine.format(preset.groups),
@@ -208,4 +231,38 @@ fun NameDialog(
             androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
+}
+
+@Composable
+private fun PastRollCard(result: RollResult) {
+    androidx.compose.material3.Surface(
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+        modifier = Modifier
+            .width(250.dp)
+            .padding(vertical = 2.dp),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                result.formulaLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            result.groups.forEach { g ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        g.group.label(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "${g.typeTotal}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+    }
 }

@@ -324,14 +324,26 @@ private fun TrackCard(vm: AppViewModel, track: ProgressTrack) {
                 ProgressBoxes(track)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                FilledIconButton(onClick = { vm.upsertTrack(track.copy(ticks = track.clampedTicks - 1)) }, enabled = track.clampedTicks > 0) {
-                    Icon(Icons.Filled.Remove, contentDescription = "Remove tick")
+                // ± steps by the rank's full mark (3 boxes / 2 boxes / 1 box / 2 ticks / 1 tick)
+                FilledIconButton(
+                    onClick = { vm.upsertTrack(track.copy(ticks = track.clampedTicks - track.rank.markTicks)) },
+                    enabled = track.clampedTicks >= track.rank.markTicks,
+                ) { Icon(Icons.Filled.Remove, contentDescription = "Mark down ${track.rank.label}") }
+
+                TextButton(onClick = { vm.upsertTrack(track.copy(ticks = track.clampedTicks + track.rank.markTicks)) }) {
+                    Text("Mark ${track.rank.markLabel}")
                 }
-                TextButton(onClick = { vm.upsertTrack(track.copy(ticks = track.clampedTicks + track.rank.ticksPerRoll)) }) {
-                    Text("Mark ${track.rank.label} (+${track.rank.ticksPerRoll})")
+
+                FilledIconButton(
+                    onClick = { vm.upsertTrack(track.copy(ticks = track.clampedTicks + track.rank.markTicks)) },
+                    enabled = track.clampedTicks + track.rank.markTicks <= 40,
+                ) { Icon(Icons.Filled.Add, contentDescription = "Mark up ${track.rank.label}") }
+
+                TextButton(onClick = { vm.upsertTrack(track.copy(ticks = (track.clampedTicks + 1).coerceAtMost(40))) }) {
+                    Text("+1 tick", style = MaterialTheme.typography.labelMedium)
                 }
-                FilledIconButton(onClick = { vm.upsertTrack(track.copy(ticks = track.clampedTicks + 1)) }, enabled = track.clampedTicks < 40) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add tick")
+                TextButton(onClick = { vm.upsertTrack(track.copy(ticks = (track.clampedTicks - 1).coerceAtLeast(0))) }) {
+                    Text("−1 tick", style = MaterialTheme.typography.labelMedium)
                 }
                 TextButton(onClick = { vm.upsertTrack(track.copy(ticks = 0)) }) {
                     Icon(Icons.Filled.Refresh, contentDescription = null)
@@ -342,7 +354,7 @@ private fun TrackCard(vm: AppViewModel, track: ProgressTrack) {
                 label = "Rank",
                 options = TrackRank.entries.toList(),
                 selected = track.rank,
-                optionLabel = { r -> "${r.label} (+${r.ticksPerRoll}/roll)" },
+                optionLabel = { r -> "${r.label} — mark ${r.markLabel}" },
                 onSelect = { vm.upsertTrack(track.copy(rank = it)) },
             )
         }
