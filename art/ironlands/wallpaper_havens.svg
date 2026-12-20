@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Havens: Ironlands region wallpaper, portrait 9:16 -->
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#1d2433"/>
+      <stop offset="100%" stop-color="#090d14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f2b04c" stop-opacity=".55"/>
+      <stop offset="45%" stop-color="#f2b04c" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#f2b04c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b8a98c" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#b8a98c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#000000" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".48"/>
+    </radialGradient>
+    <linearGradient id="harbour" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#26303e"/>
+      <stop offset="100%" stop-color="#0a111b"/>
+    </linearGradient>
+    <linearGradient id="warmth" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2b04c" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#f2b04c" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <circle cx="90" cy="130" r="2" fill="#e6e0d2" opacity="0.36"/>
+<circle cx="210" cy="240" r="1.4" fill="#e6e0d2" opacity="0.23"/>
+<circle cx="340" cy="110" r="2.2" fill="#e6e0d2" opacity="0.39"/>
+<circle cx="470" cy="210" r="1.2" fill="#e6e0d2" opacity="0.20"/>
+<circle cx="590" cy="90" r="1.8" fill="#e6e0d2" opacity="0.33"/>
+<circle cx="720" cy="180" r="1.3" fill="#e6e0d2" opacity="0.23"/>
+<circle cx="820" cy="100" r="2" fill="#e6e0d2" opacity="0.36"/>
+<circle cx="970" cy="260" r="1.5" fill="#e6e0d2" opacity="0.26"/>
+<circle cx="130" cy="390" r="1.2" fill="#e6e0d2" opacity="0.20"/>
+<circle cx="300" cy="340" r="1.8" fill="#e6e0d2" opacity="0.29"/>
+<circle cx="520" cy="330" r="1.1" fill="#e6e0d2" opacity="0.16"/>
+<circle cx="690" cy="390" r="1.6" fill="#e6e0d2" opacity="0.26"/>
+<circle cx="920" cy="430" r="1.2" fill="#e6e0d2" opacity="0.20"/>
+<circle cx="410" cy="470" r="1.4" fill="#e6e0d2" opacity="0.20"/>
+<circle cx="1010" cy="120" r="1.1" fill="#e6e0d2" opacity="0.20"/>
+  <circle cx="840" cy="230" r="170" fill="url(#glow)" opacity=".5"/>
+  <circle cx="840" cy="230" r="55" fill="#e6e0d2" opacity=".85"/>
+  <path d="M0 760 Q180 620 360 740 Q540 600 720 740 Q900 630 1080 740 L1080 900 L0 900 Z" fill="#151d29"/>
+  <path d="M0 850 L0 700 L120 640 L240 700 L240 850 Z" fill='#111823'/>
+  <path d="M840 850 L840 680 L960 620 L1080 680 L1080 850 Z" fill='#111823'/>
+  <rect y="850" width="1080" height="1070" fill="url(#harbour)"/>
+  <path d="M0 850 L300 850 L300 1050 L0 1150 Z" fill="#1b1715"/>
+  <path d="M1080 850 L780 850 L780 1050 L1080 1150 Z" fill="#1b1715"/>
+  <g fill="#241c17">
+    <path d="M40 850 L40 720 L150 640 L260 720 L260 850 Z"/>
+    <path d="M820 850 L820 700 L930 620 L1040 700 L1040 850 Z"/>
+  </g>
+  <path d="M20 730 L150 630 L280 730" stroke="#3a2a20" stroke-width="22" fill="none"/>
+  <path d="M800 710 L930 610 L1060 710" stroke="#3a2a20" stroke-width="22" fill="none"/>
+  <rect x="90" y="750" width="45" height="60" fill="#f2b04c" opacity=".8"/>
+  <rect x="180" y="750" width="45" height="60" fill="#f2b04c" opacity=".55"/>
+  <rect x="870" y="740" width="45" height="60" fill="#f2b04c" opacity=".75"/>
+  <rect x="960" y="740" width="45" height="60" fill="#f2b04c" opacity=".5"/>
+  <circle cx="112" cy="780" r="130" fill="url(#glow)"/>
+  <circle cx="892" cy="770" r="130" fill="url(#glow)"/>
+  <path d="M400 1920 L480 1050 L600 1050 L680 1920 Z" fill="#2a211b"/>
+  <path d="M460 1200 L620 1200 M440 1400 L640 1400 M420 1620 L660 1620" stroke="#0e1118" stroke-width="24"/>
+  <path d="M480 1050 L600 1050" stroke="#f2b04c" stroke-width="8" opacity=".5"/>
+  <circle cx="450" cy="1100" r="70" fill="url(#glow)"/>
+  <circle cx="630" cy="1100" r="70" fill="url(#glow)"/>
+  <circle cx="450" cy="1100" r="10" fill="#f2b04c"/>
+  <circle cx="630" cy="1100" r="10" fill="#f2b04c"/>
+  <path d="M0 1120 Q135 1110 270 1120 T540 1120 T810 1120 T1080 1120" stroke="#f2b04c" stroke-width="3" fill="none" opacity="0.16"/>
+<path d="M0 1260 Q135 1250 270 1260 T540 1260 T810 1260 T1080 1260" stroke="#f2b04c" stroke-width="2" fill="none" opacity="0.12"/>
+<path d="M0 1430 Q135 1420 270 1430 T540 1430 T810 1430 T1080 1430" stroke="#f2b04c" stroke-width="3" fill="none" opacity="0.08"/>
+  <path d="M120 1320 Q220 1280 320 1320 L290 1370 L150 1370 Z" fill="#090e15"/>
+  <path d="M220 1320 L220 1190 L290 1300 Z" fill="#1d2530"/>
+  <rect width="1080" height="1920" fill="url(#vignette)"/>
+</svg>

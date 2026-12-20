@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Shattered Wastes: Ironlands region wallpaper, portrait 9:16 -->
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#160e18"/>
+      <stop offset="55%" stop-color="#35202a"/>
+      <stop offset="100%" stop-color="#100b0e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f28c5c" stop-opacity=".55"/>
+      <stop offset="45%" stop-color="#f28c5c" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#f28c5c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b08a78" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#b08a78" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#000000" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".48"/>
+    </radialGradient>
+    <linearGradient id="waste" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a2b2c"/>
+      <stop offset="100%" stop-color="#1b1115"/>
+    </linearGradient>
+    <linearGradient id="crack" x1="0%" y1="0%" x2="1%" y2="100%">
+      <stop offset="0%" stop-color='#ffd08a'/>
+      <stop offset="100%" stop-color='#d95c3a'/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <circle cx="90" cy="130" r="2" fill="#e8c9b8" opacity="0.14"/>
+<circle cx="210" cy="240" r="1.4" fill="#e8c9b8" opacity="0.09"/>
+<circle cx="340" cy="110" r="2.2" fill="#e8c9b8" opacity="0.15"/>
+<circle cx="470" cy="210" r="1.2" fill="#e8c9b8" opacity="0.07"/>
+<circle cx="590" cy="90" r="1.8" fill="#e8c9b8" opacity="0.12"/>
+<circle cx="720" cy="180" r="1.3" fill="#e8c9b8" opacity="0.09"/>
+<circle cx="820" cy="100" r="2" fill="#e8c9b8" opacity="0.14"/>
+<circle cx="970" cy="260" r="1.5" fill="#e8c9b8" opacity="0.10"/>
+<circle cx="130" cy="390" r="1.2" fill="#e8c9b8" opacity="0.07"/>
+<circle cx="300" cy="340" r="1.8" fill="#e8c9b8" opacity="0.11"/>
+<circle cx="520" cy="330" r="1.1" fill="#e8c9b8" opacity="0.06"/>
+<circle cx="690" cy="390" r="1.6" fill="#e8c9b8" opacity="0.10"/>
+<circle cx="920" cy="430" r="1.2" fill="#e8c9b8" opacity="0.07"/>
+<circle cx="410" cy="470" r="1.4" fill="#e8c9b8" opacity="0.07"/>
+<circle cx="1010" cy="120" r="1.1" fill="#e8c9b8" opacity="0.07"/>
+  <ellipse cx="540" cy="500" rx="700" ry="180" fill="url(#mist)" opacity='.45'/>
+  <path d="M0 900 L140 700 L240 820 L360 560 L460 800 L600 620 L720 820 L860 540 L1080 850 L1080 1200 L0 1200 Z" fill='#1b1218'/>
+  <path d="M360 560 L320 740 L400 700 L460 800 Z" fill='#6b3b35' opacity='.55'/>
+  <path d="M860 540 L800 740 L880 690 L960 760 L1080 850 Z" fill='#6b3b35' opacity='.5'/>
+  <path d="M0 1120 Q270 1000 540 1110 Q810 1000 1080 1110 L1080 1920 L0 1920 Z" fill="url(#waste)"/>
+  <path d="M80 1920 L220 1370 L340 1510 L420 1230 L520 1480 L650 1300 L760 1540 L900 1340 L1080 1920 Z" fill='#24161b'/>
+  <path d="M420 1230 L460 1480 L520 1480 Z" fill='#3b2226'/>
+  <path d="M220 1370 L300 1600 L340 1510 Z" fill='#3b2226'/>
+  <path d="M900 1340 L840 1600 L760 1540 Z" fill='#3b2226'/>
+  <g stroke="url(#crack)" fill="none" opacity='.75'>
+    <path d="M540 1920 L520 1660 L580 1510 L540 1320 L600 1180" stroke-width='12'/>
+    <path d="M520 1660 L360 1560 L240 1600" stroke-width='8'/>
+    <path d="M580 1510 L760 1420 L900 1460" stroke-width='8'/>
+    <path d="M540 1320 L420 1240 L300 1280" stroke-width='6'/>
+  </g>
+  <g fill='#f28c5c' opacity='.5'>
+    <circle cx='300' cy='1100' r='4'/><circle cx='760' cy='1040' r='3'/>
+    <circle cx='880' cy='1220' r='4'/><circle cx='180' cy='1260' r='3'/>
+    <circle cx='620' cy='920' r='3'/><circle cx='460' cy='1080' r='2'/>
+  </g>
+  <path d='M0 1730 Q270 1660 540 1730 T1080 1730 L1080 1920 L0 1920 Z' fill='#100b0e' opacity='.65'/>
+  <rect width="1080" height="1920" fill="url(#vignette)"/>
+</svg>

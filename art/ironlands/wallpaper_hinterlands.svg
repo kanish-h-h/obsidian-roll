@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hinterlands: Ironlands region wallpaper, portrait 9:16 -->
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#151326"/>
+      <stop offset="55%" stop-color="#34303a"/>
+      <stop offset="100%" stop-color="#11130f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d5b66f" stop-opacity=".55"/>
+      <stop offset="45%" stop-color="#d5b66f" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#d5b66f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a89f83" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#a89f83" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#000000" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".48"/>
+    </radialGradient>
+    <linearGradient id="field" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3b4030"/>
+      <stop offset="100%" stop-color="#171b14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <circle cx="90" cy="130" r="2" fill="#e8dfca" opacity="0.22"/>
+<circle cx="210" cy="240" r="1.4" fill="#e8dfca" opacity="0.14"/>
+<circle cx="340" cy="110" r="2.2" fill="#e8dfca" opacity="0.24"/>
+<circle cx="470" cy="210" r="1.2" fill="#e8dfca" opacity="0.12"/>
+<circle cx="590" cy="90" r="1.8" fill="#e8dfca" opacity="0.20"/>
+<circle cx="720" cy="180" r="1.3" fill="#e8dfca" opacity="0.14"/>
+<circle cx="820" cy="100" r="2" fill="#e8dfca" opacity="0.22"/>
+<circle cx="970" cy="260" r="1.5" fill="#e8dfca" opacity="0.16"/>
+<circle cx="130" cy="390" r="1.2" fill="#e8dfca" opacity="0.12"/>
+<circle cx="300" cy="340" r="1.8" fill="#e8dfca" opacity="0.18"/>
+<circle cx="520" cy="330" r="1.1" fill="#e8dfca" opacity="0.10"/>
+<circle cx="690" cy="390" r="1.6" fill="#e8dfca" opacity="0.16"/>
+<circle cx="920" cy="430" r="1.2" fill="#e8dfca" opacity="0.12"/>
+<circle cx="410" cy="470" r="1.4" fill="#e8dfca" opacity="0.12"/>
+<circle cx="1010" cy="120" r="1.1" fill="#e8dfca" opacity="0.12"/>
+  <circle cx="220" cy="300" r="170" fill="url(#glow)" opacity=".35"/>
+  <path d="M0 780 Q220 600 440 760 Q660 560 1080 760 L1080 1050 L0 1050 Z" fill='#242a25'/>
+  <path d="M0 920 Q260 720 540 900 Q800 700 1080 880 L1080 1200 L0 1200 Z" fill='#303629'/>
+  <path d="M0 1100 Q300 900 620 1080 Q860 940 1080 1060 L1080 1450 L0 1450 Z" fill="url(#field)"/>
+  <path d="M0 1370 Q300 1180 620 1350 Q880 1220 1080 1320 L1080 1920 L0 1920 Z" fill='#1b2118'/>
+  <path d="M480 1920 Q520 1600 460 1400 Q420 1260 540 1120" stroke='#8b7c58' stroke-width='90' fill='none' opacity='.45'/>
+  <path d="M480 1920 Q520 1600 460 1400 Q420 1260 540 1120" stroke='#c0ac7a' stroke-width='8' fill='none' opacity='.25'/>
+  <g stroke='#5c5b48' stroke-width='10' opacity='.7'>
+    <path d="M0 1210 Q300 1050 600 1190" fill='none'/>
+    <path d="M650 1160 Q880 1040 1080 1120" fill='none'/>
+    <path d="M0 1510 Q340 1370 700 1500" fill='none'/>
+  </g>
+  <g fill='#111610'>
+    <path d="M690 1080 L690 940 L800 860 L910 940 L910 1080 Z"/>
+    <path d="M670 950 L800 850 L930 950" stroke='#2d2a22' stroke-width='24' fill='none'/>
+  </g>
+  <rect x="750" y="960" width="45" height="55" fill='#f2b04c' opacity='.75'/>
+  <circle cx="772" cy="988" r="120" fill="url(#glow)" opacity='.55'/>
+  <g transform="translate(120 1050) scale(0.8)" fill="#11170f">
+      <path d="M-18 0 L-10 -220 L-45 -300 L-12 -275 L0 -360 L14 -275 L48 -305 L12 -220 L20 0 Z"/>
+      <path d="M-8 -80 L-70 -150 L-58 -158 L0 -110 L65 -165 L75 -150 Z"/>
+    </g>
+  <g transform="translate(980 1030) scale(0.9)" fill="#11170f">
+      <path d="M-18 0 L-10 -220 L-45 -300 L-12 -275 L0 -360 L14 -275 L48 -305 L12 -220 L20 0 Z"/>
+      <path d="M-8 -80 L-70 -150 L-58 -158 L0 -110 L65 -165 L75 -150 Z"/>
+    </g>
+  <g transform="translate(320 920) scale(0.45)" fill="#182016">
+      <path d="M-18 0 L-10 -220 L-45 -300 L-12 -275 L0 -360 L14 -275 L48 -305 L12 -220 L20 0 Z"/>
+      <path d="M-8 -80 L-70 -150 L-58 -158 L0 -110 L65 -165 L75 -150 Z"/>
+    </g>
+  <g stroke='#3d3b2d' stroke-width='8'>
+    <path d="M80 1650 L80 1540 M160 1680 L160 1570 M240 1700 L240 1590"/>
+    <path d="M60 1580 L260 1610 M60 1640 L260 1670"/>
+  </g>
+  <ellipse cx="540" cy="1780" rx="700" ry="120" fill="url(#mist)" opacity=".45"/>
+  <rect width="1080" height="1920" fill="url(#vignette)"/>
+</svg>

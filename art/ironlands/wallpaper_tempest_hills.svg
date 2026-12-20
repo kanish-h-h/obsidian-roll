@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tempest Hills: Ironlands region wallpaper, portrait 9:16 -->
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0d1c"/>
+      <stop offset="55%" stop-color="#232642"/>
+      <stop offset="100%" stop-color="#080a12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a9c8ff" stop-opacity=".55"/>
+      <stop offset="45%" stop-color="#a9c8ff" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#a9c8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8f96b8" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#8f96b8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#000000" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".48"/>
+    </radialGradient>
+    <linearGradient id="storm" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#343a5c" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#343a5c" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <rect width="1080" height="900" fill="url(#storm)"/>
+  <ellipse cx="220" cy="260" rx="420" ry="150" fill='#171a30' opacity='.8'/>
+  <ellipse cx="800" cy="330" rx="480" ry="170" fill='#1b1e38' opacity='.85'/>
+  <ellipse cx="540" cy="500" rx="650" ry="130" fill="url(#mist)"/>
+  <path d="M700 80 L580 360 L680 340 L520 650 L640 610 L470 900" stroke='#dce8ff' stroke-width='12' fill='none' opacity='.85'/>
+  <path d="M700 80 L580 360 L680 340 L520 650 L640 610 L470 900" stroke='#a9c8ff' stroke-width='34' fill='none' opacity='.18'/>
+  <path d="M0 980 L180 790 L330 900 L520 700 L700 880 L880 720 L1080 900 L1080 1300 L0 1300 Z" fill='#121528'/>
+  <path d="M0 1200 L220 1000 L400 1140 L620 930 L820 1110 L1080 960 L1080 1500 L0 1500 Z" fill='#1b2036'/>
+  <path d="M0 1450 Q260 1260 540 1420 Q820 1240 1080 1400 L1080 1920 L0 1920 Z" fill='#0d1120'/>
+  <path d="M180 1500 Q220 1320 340 1260 Q280 1400 300 1500" fill='#090c17'/>
+  <path d="M280 1370 L180 1280 M300 1320 L400 1220" stroke='#090c17' stroke-width='26'/>
+  <path d="M800 1550 L850 1370 L920 1320 L900 1450 L960 1510 L900 1600 Z" fill='#090c17'/>
+  <path d="M37 90 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M120 227 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M203 364 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M286 501 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M369 638 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M452 775 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M535 912 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M618 1049 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M701 1186 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M784 73 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M867 210 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M950 347 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M1033 484 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M36 621 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M119 758 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M202 895 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M285 1032 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M368 1169 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M451 56 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M534 193 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M617 330 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M700 467 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M783 604 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M866 741 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M949 878 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M1032 1015 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M35 1152 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M118 39 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M201 176 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M284 313 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M367 450 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M450 587 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M533 724 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M616 861 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M699 998 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M782 1135 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M865 22 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M948 159 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M1031 296 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+<path d="M34 433 l-18 55" stroke="#b8c8e8" stroke-width="2" opacity=".18"/>
+  <path d="M0 1600 Q135 1590 270 1600 T540 1600 T810 1600 T1080 1600" stroke="#a9c8ff" stroke-width="3" fill="none" opacity="0.12"/>
+<path d="M0 1700 Q135 1690 270 1700 T540 1700 T810 1700 T1080 1700" stroke="#a9c8ff" stroke-width="2" fill="none" opacity="0.08"/>
+<path d="M0 1810 Q135 1800 270 1810 T540 1810 T810 1810 T1080 1810" stroke="#a9c8ff" stroke-width="3" fill="none" opacity="0.04"/>
+  <rect width="1080" height="1920" fill="url(#vignette)"/>
+</svg>

@@ -51,6 +51,7 @@ See [docs/BUILDING.md](docs/BUILDING.md) for details and troubleshooting.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code layout, data flow, where everything lives |
 | [docs/THEMING.md](docs/THEMING.md) | How themes work, how to add a theme for another TTRPG |
 | [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md) | Adding moves, presets, images, sounds — step by step |
+| [docs/WALLPAPERS.md](docs/WALLPAPERS.md) | Nine Ironlands region wallpapers, source art, and conversion prompts |
 
 ## Roadmap ideas
 
