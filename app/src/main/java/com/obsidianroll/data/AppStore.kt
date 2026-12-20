@@ -30,6 +30,8 @@ class AppStore(private val context: Context) {
         val history = stringPreferencesKey("history")
         val tracks = stringPreferencesKey("tracks")
         val counters = stringPreferencesKey("counters")
+        val sessions = stringPreferencesKey("sessions")
+        val activeSession = stringPreferencesKey("active_session_id")
         val momentum = intPreferencesKey("momentum")
         val settings = stringPreferencesKey("settings")
     }
@@ -41,7 +43,9 @@ class AppStore(private val context: Context) {
             presets = prefs[Keys.presets]?.let { decode<List<Preset>>(it) } ?: emptyList(),
             history = prefs[Keys.history]?.let { decode<List<RollLogEntry>>(it) } ?: emptyList(),
             tracks = prefs[Keys.tracks]?.let { decode<List<ProgressTrack>>(it) } ?: Builtins.defaultTracks(),
-            counters = prefs[Keys.counters]?.let { decode<List<Counter>>(it) } ?: Builtins.defaultCounters(),
+            counters = prefs[Keys.counters] ?.let { decode<List<Counter>>(it) } ?: Builtins.defaultCounters(),
+            sessions = prefs[Keys.sessions]?.let { decode<List<Session>>(it) } ?: emptyList(),
+            activeSessionId = prefs[Keys.activeSession],
             momentum = prefs[Keys.momentum] ?: 0,
             settings = prefs[Keys.settings]?.let { decode<Settings>(it) } ?: Settings(),
         )
@@ -118,6 +122,26 @@ class AppStore(private val context: Context) {
         context.dataStore.edit { it[Keys.counters] = json.encodeToString(current.filterNot { c -> c.id == id }) }
     }
 
+    suspend fun upsertSession(session: Session) {
+        val current = state.first().sessions
+        context.dataStore.edit {
+            it[Keys.sessions] = json.encodeToString(
+                listOf(session) + current.filterNot { s -> s.id == session.id }
+            )
+        }
+    }
+
+    suspend fun deleteSession(id: String) {
+        val current = state.first()
+        context.dataStore.edit {
+            it[Keys.sessions] = json.encodeToString(current.sessions.filterNot { s -> s.id == id })
+            if (current.activeSessionId == id) it.remove(Keys.activeSession)
+        }
+    }
+
+    suspend fun setActiveSession(id: String?) =
+        context.dataStore.edit { if (id == null) it.remove(Keys.activeSession) else it[Keys.activeSession] = id }
+
     suspend fun setMomentum(value: Int) =
         context.dataStore.edit { it[Keys.momentum] = value }
 
@@ -133,6 +157,8 @@ class AppStore(private val context: Context) {
             history = s.history,
             tracks = s.tracks,
             counters = s.counters,
+            sessions = s.sessions,
+            activeSessionId = s.activeSessionId,
             momentum = s.momentum,
             settings = s.settings,
         )
@@ -140,6 +166,8 @@ class AppStore(private val context: Context) {
 
     suspend fun import(data: AllData) {
         context.dataStore.edit {
+            it[Keys.sessions] = json.encodeToString(data.sessions)
+            data.activeSessionId?.let { id -> it[Keys.activeSession] = id }
             it[Keys.character] = json.encodeToString(data.character)
             it[Keys.moves] = json.encodeToString(data.moves)
             it[Keys.presets] = json.encodeToString(data.presets)

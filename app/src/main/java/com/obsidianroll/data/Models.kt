@@ -91,7 +91,11 @@ data class Character(
 @Serializable
 enum class BackgroundStyle { STONE, FOREST, SWAMP, ICE, EMBER }
 
-/** A theme is pure data — add one for another TTRPG without touching UI code. */
+/** A region wallpaper bundled with the app (drawable resource name). */
+@Serializable
+data class Wallpaper(val id: String, val label: String, val drawable: String)
+
+/** A theme is data plus an optional bundled wallpaper — see docs/THEMING.md. */
 @Serializable
 data class ThemeDef(
     val id: String,
@@ -106,7 +110,44 @@ data class ThemeDef(
     val onSurfaceDim: Long,
     val scrimAlpha: Float = 0.72f,
     val backgroundStyle: BackgroundStyle = BackgroundStyle.STONE,
+    val wallpaper: String? = null,
 )
+
+/** A written story paragraph or an auto-captured roll inside a session chronicle. */
+@Serializable
+sealed interface JournalItem {
+    val id: String
+    val at: Long
+
+    @Serializable
+    data class Story(
+        override val id: String,
+        override val at: Long,
+        val text: String,
+    ) : JournalItem
+
+    @Serializable
+    data class Roll(
+        override val id: String,
+        val entry: RollLogEntry,
+    ) : JournalItem {
+        override val at: Long get() = entry.atEpochMillis
+    }
+}
+
+/** A play session chronicle: your story interleaved with auto-captured rolls. */
+@Serializable
+data class Session(
+    val id: String,
+    val title: String,
+    val startedAt: Long,
+    val endedAt: Long? = null,
+    val autoCapture: Boolean = true,
+    val items: List<JournalItem> = emptyList(),
+) {
+    val rollCount: Int get() = items.count { it is JournalItem.Roll }
+    val storyCount: Int get() = items.count { it is JournalItem.Story }
+}
 
 @Serializable
 data class Settings(
@@ -116,9 +157,13 @@ data class Settings(
     val customBackgroundPath: String? = null,
     val momentumMax: Int = 10,
     val momentumReset: Int = 2,
+    /** "auto" follows the theme wallpaper; "" is procedural; else a wallpaper id. */
+    val backgroundScene: String = AUTO_BACKGROUND,
 ) {
     companion object {
         const val IRONSWORN_THEME = "ironsworn"
+        const val AUTO_BACKGROUND = "auto"
+        const val PROCEDURAL_BACKGROUND = "procedural"
     }
 }
 
@@ -132,6 +177,8 @@ data class AllData(
     val history: List<RollLogEntry> = emptyList(),
     val tracks: List<ProgressTrack> = emptyList(),
     val counters: List<Counter> = emptyList(),
+    val sessions: List<Session> = emptyList(),
+    val activeSessionId: String? = null,
     val momentum: Int = 0,
     val settings: Settings = Settings(),
 )
@@ -144,9 +191,12 @@ data class AppState(
     val history: List<RollLogEntry> = emptyList(),
     val tracks: List<ProgressTrack> = emptyList(),
     val counters: List<Counter> = emptyList(),
+    val sessions: List<Session> = emptyList(),
+    val activeSessionId: String? = null,
     val momentum: Int = 0,
     val settings: Settings = Settings(),
 ) {
+    val activeSession: Session? get() = sessions.firstOrNull { it.id == activeSessionId }
     val theme: ThemeDef
         get() = BuiltinThemes.byId(settings.themeId) ?: BuiltinThemes.IRONSWORN
 }

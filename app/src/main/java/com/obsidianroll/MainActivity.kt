@@ -12,7 +12,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -34,10 +34,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.obsidianroll.ui.AppViewModel
 import com.obsidianroll.ui.components.ThemeBackground
 import com.obsidianroll.ui.screens.CharacterScreen
-import com.obsidianroll.ui.screens.HistoryScreen
+import com.obsidianroll.ui.screens.ChronicleScreen
+import com.obsidianroll.ui.screens.CodexScreen
 import com.obsidianroll.ui.screens.MovesScreen
 import com.obsidianroll.ui.screens.RollScreen
-import com.obsidianroll.ui.screens.SettingsScreen
 import com.obsidianroll.ui.theme.ObsidianTheme
 
 class MainActivity : ComponentActivity() {
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val label: String) {
-    DICE("Dice"), MOVES("Moves"), CHARACTER("Character"), HISTORY("History"), MORE("More")
+    DICE("Dice"), MOVES("Moves"), CHARACTER("Character"), CHRONICLE("Chronicle"), CODEX("Codex")
 }
 
 @Composable
@@ -71,7 +71,12 @@ fun ObsidianRollApp(vm: AppViewModel) {
     val current = Tab.entries[tab]
 
     Box(Modifier.fillMaxSize()) {
-        ThemeBackground(theme = state.theme, customImagePath = state.settings.customBackgroundPath, modifier = Modifier.fillMaxSize())
+        ThemeBackground(
+                theme = state.theme,
+                customImagePath = state.settings.customBackgroundPath,
+                backgroundScene = state.settings.backgroundScene,
+                modifier = Modifier.fillMaxSize(),
+            )
         Scaffold(
             containerColor = Color.Transparent,
             // without this, plain Text inherits a near-black content color and goes
@@ -98,8 +103,8 @@ fun ObsidianRollApp(vm: AppViewModel) {
                     Tab.DICE -> RollScreen(vm)
                     Tab.MOVES -> MovesScreen(vm)
                     Tab.CHARACTER -> CharacterScreen(vm)
-                    Tab.HISTORY -> HistoryScreen(vm)
-                    Tab.MORE -> SettingsScreen(vm)
+                    Tab.CHRONICLE -> ChronicleScreen(vm)
+                    Tab.CODEX -> CodexScreen(vm)
                 }
             }
         }
@@ -110,6 +115,6 @@ private fun tabIcon(tab: Tab) = when (tab) {
     Tab.DICE -> Icons.Filled.Casino
     Tab.MOVES -> Icons.Filled.AutoStories
     Tab.CHARACTER -> Icons.Filled.Person
-    Tab.HISTORY -> Icons.Filled.History
-    Tab.MORE -> Icons.Filled.Settings
+    Tab.CHRONICLE -> Icons.Filled.History
+    Tab.CODEX -> Icons.AutoMirrored.Filled.MenuBook
 }

@@ -115,12 +115,22 @@ fun rollVsProgress(progressScore: Int, random: Random = Random.Default): Challen
     IronSworn.progressRoll(progressScore, random)
 
 /** Rank of a quest/progress track and its tick-per-roll pace (extreme/epic mark manually). */
-enum class TrackRank(val label: String, val ticksPerRoll: Int) {
-    TROUBLESOME("Troublesome", 3),
-    DANGEROUS("Dangerous", 2),
-    FORMIDABLE("Formidable", 1),
-    EXTREME("Extreme", 1),
+enum class TrackRank(val label: String, val markTicks: Int) {
+    TROUBLESOME("Troublesome", 12),
+    DANGEROUS("Dangerous", 8),
+    FORMIDABLE("Formidable", 4),
+    EXTREME("Extreme", 2),
     EPIC("Epic", 1);
+
+    /** Human-friendly mark amount, e.g. "+3 boxes" or "+2 ticks". */
+    val markLabel: String
+        get() = when (this) {
+            TROUBLESOME -> "+3 boxes"
+            DANGEROUS -> "+2 boxes"
+            FORMIDABLE -> "+1 box"
+            EXTREME -> "+2 ticks"
+            EPIC -> "+1 tick"
+        }
 }
 
 /** Challenge dice type used everywhere. */
