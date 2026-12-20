@@ -8,13 +8,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,17 +23,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -71,8 +76,8 @@ private val stampFormat = DateTimeFormatter.ofPattern("dd MMM yyyy · HH:mm")
 private val dayFormat = DateTimeFormatter.ofPattern("d MMM yyyy")
 
 /**
- * The Chronicle: session story journals with auto-captured rolls (foldable
- * callouts), plus the full "all rolls" view. Re-opens the live session.
+ * The Chronicle: session story journals (Obsidian-style read/edit, foldable roll
+ * callouts) plus the full "all rolls" view. Re-opens the live session.
  */
 @Composable
 fun ChronicleScreen(vm: AppViewModel) {
@@ -80,7 +85,6 @@ fun ChronicleScreen(vm: AppViewModel) {
     var view by rememberSaveable { mutableStateOf("story") }
     var openSessionId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // always land inside the live session; otherwise stay on the list
     LaunchedEffect(state.activeSessionId) {
         if (state.activeSessionId != null) {
             openSessionId = state.activeSessionId
@@ -104,8 +108,11 @@ fun ChronicleScreen(vm: AppViewModel) {
             Spacer(Modifier.padding(start = 6.dp))
             FilterChipSmall("All Rolls", view == "rolls") { view = "rolls" }
         }
-        if (view == "story") SessionsView(vm, state.sessions, state.activeSessionId) { openSessionId = it }
-        else AllRollsView(vm)
+        if (view == "story") {
+            SessionsView(vm, state.sessions, state.activeSessionId) { openSessionId = it }
+        } else {
+            AllRollsView(vm)
+        }
     }
 }
 
@@ -121,6 +128,8 @@ private fun FilterChipSmall(label: String, selected: Boolean, onClick: () -> Uni
 @Composable
 private fun SessionsView(vm: AppViewModel, sessions: List<Session>, activeId: String?, onOpen: (String) -> Unit) {
     var showNewDialog by remember { mutableStateOf(false) }
+    var menuFor by remember { mutableStateOf<String?>(null) }
+    var renameId by remember { mutableStateOf<String?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (activeId == null) {
@@ -137,8 +146,9 @@ private fun SessionsView(vm: AppViewModel, sessions: List<Session>, activeId: St
             )
         }
         sessions.sortedByDescending { it.startedAt }.forEach { session ->
+            val menuOpen = menuFor == session.id
             Card(onClick = { onOpen(session.id) }, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(session.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Text(
@@ -150,6 +160,49 @@ private fun SessionsView(vm: AppViewModel, sessions: List<Session>, activeId: St
                     }
                     if (session.id == activeId) {
                         Text("LIVE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
+                        Spacer(Modifier.padding(start = 6.dp))
+                    }
+                    Box {
+                        FilledIconButton(onClick = { menuFor = if (menuOpen) null else session.id }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Session options")
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuFor = null }) {
+                            DropdownMenuItem(
+                                text = { Text("Rename", color = MaterialTheme.colorScheme.onSurface) },
+                                onClick = { renameId = session.id; menuFor = null },
+                                leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        "Auto-capture: ${if (session.autoCapture) "on" else "off"}",
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                },
+                                onClick = { vm.setAutoCapture(session.id, !session.autoCapture); menuFor = null },
+                                leadingIcon = {
+                                    Icon(if (session.autoCapture) Icons.Filled.Check else Icons.Filled.Close, null)
+                                },
+                            )
+                            if (session.id == activeId) {
+                                DropdownMenuItem(
+                                    text = { Text("End session", color = MaterialTheme.colorScheme.onSurface) },
+                                    onClick = { vm.endSession(session.id); menuFor = null },
+                                    leadingIcon = { Icon(Icons.Filled.Stop, null) },
+                                )
+                            } else {
+                                DropdownMenuItem(
+                                    text = { Text("Resume (make live)", color = MaterialTheme.colorScheme.onSurface) },
+                                    onClick = { vm.reopenSession(session.id); menuFor = null },
+                                    leadingIcon = { Icon(Icons.Filled.PlayArrow, null) },
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                                onClick = { vm.deleteSession(session.id); menuFor = null },
+                                leadingIcon = { Icon(Icons.Filled.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                            )
+                        }
                     }
                 }
             }
@@ -166,6 +219,16 @@ private fun SessionsView(vm: AppViewModel, sessions: List<Session>, activeId: St
             showNewDialog = false
         }
     }
+    renameId?.let { id ->
+        NameDialog(
+            title = "Rename session",
+            confirmLabel = "Save",
+            onDismiss = { renameId = null },
+        ) { name ->
+            vm.renameSession(id, name)
+            renameId = null
+        }
+    }
 }
 
 /* ─────────────────────────── session detail ─────────────────────── */
@@ -173,8 +236,8 @@ private fun SessionsView(vm: AppViewModel, sessions: List<Session>, activeId: St
 @Composable
 private fun SessionDetail(vm: AppViewModel, session: Session, isActive: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
+    var editMode by rememberSaveable("edit_${session.id}") { mutableStateOf(false) }
     var storyDraft by remember { mutableStateOf("") }
-    var showRename by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri: Uri? ->
         if (uri != null) {
@@ -187,112 +250,98 @@ private fun SessionDetail(vm: AppViewModel, session: Session, isActive: Boolean,
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        // compact header: back + title + live, one row of small actions
+        // minimal header: back · title · live badge · read/edit toggle
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
-                Text("←")
-            }
+            TextButton(onClick = onBack) { Text("←") }
             Column(Modifier.weight(1f)) {
                 Text(session.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    "${session.rollCount} rolls · ${session.storyCount} paragraphs" +
+                    "${session.rollCount} rolls · ${session.storyCount} lines" +
                         if (isActive) " · LIVE" else "",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                 )
             }
-            IconAction(if (session.autoCapture) Icons.Filled.Check else Icons.Filled.Close, "Auto-capture") {
-                vm.setAutoCapture(session.id, !session.autoCapture)
+            TextButton(onClick = { editMode = !editMode }) {
+                Icon(
+                    if (editMode) Icons.Filled.Visibility else Icons.Filled.Edit,
+                    contentDescription = if (editMode) "Switch to reading" else "Switch to editing",
+                )
+                Text(if (editMode) "Read" else "Edit")
             }
-            IconAction(Icons.Filled.Edit, "Rename") { showRename = true }
         }
-        Text(
-            "Auto-capture ${if (session.autoCapture) "on — rolls weave into the story" else "off — attach nothing"}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 40.dp, bottom = 6.dp),
-        )
 
-        // the story: line-wise, no boxed paragraphs
+        // story: line-wise, callouts interleaved
         session.items.forEach { item ->
             when (item) {
-                is JournalItem.Story -> StoryLine(vm, session.id, item)
+                is JournalItem.Story -> StoryLine(vm, session.id, item, editable = editMode)
                 is JournalItem.Roll -> RollCallout(item.entry)
             }
         }
         if (session.items.isEmpty()) {
             Text(
-                "Your tale begins here. Roll from any tab, write below.",
+                if (editMode) "Write the first line below, or roll from any tab."
+                else "Your tale begins here. Switch to Edit to write.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 12.dp),
             )
         }
 
-        // write field
-        OutlinedTextField(
-            value = storyDraft,
-            onValueChange = { storyDraft = it },
-            label = { Text("What happens next…") },
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            minLines = 2,
-        )
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = { vm.deleteSession(session.id); onBack() },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text("Delete session") }
-            if (isActive) OutlinedButton(onClick = { vm.endSession(session.id) }) { Text("End") }
-            else OutlinedButton(onClick = { vm.reopenSession(session.id) }) { Text("Resume") }
-            Button(
-                onClick = {
-                    vm.addStory(session.id, storyDraft)
-                    storyDraft = ""
-                },
-                enabled = storyDraft.isNotBlank(),
-            ) { Text("Add to story") }
+        // editor only in edit mode (Obsidian style)
+        if (editMode) {
+            OutlinedTextField(
+                value = storyDraft,
+                onValueChange = { storyDraft = it },
+                label = { Text("What happens next…") },
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                minLines = 2,
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (isActive) {
+                    OutlinedButton(onClick = { vm.endSession(session.id) }) { Text("End session") }
+                } else {
+                    OutlinedButton(onClick = { vm.reopenSession(session.id) }) { Text("Resume") }
+                }
+                OutlinedButton(onClick = { exportLauncher.launch("${session.title}.md") }) {
+                    Text("Export MD")
+                }
+                Button(
+                    onClick = {
+                        vm.addStory(session.id, storyDraft)
+                        storyDraft = ""
+                    },
+                    enabled = storyDraft.isNotBlank(),
+                ) { Text("Add to story") }
+            }
         }
-    }
-
-    if (showRename) {
-        NameDialog(
-            title = "Rename session",
-            confirmLabel = "Save",
-            onDismiss = { showRename = false },
-        ) { name ->
-            vm.renameSession(session.id, name)
-            showRename = false
-        }
-    }
-}
-
-@Composable
-private fun IconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    FilledIconButton(onClick = onClick, modifier = Modifier.padding(start = 4.dp)) {
-        Icon(icon, contentDescription = description)
     }
 }
 
 /* ─────────────────────────── story + callouts ───────────────────── */
 
-/** A story line: plain reading text; tap to edit inline; small delete at the end. */
+/**
+ * A story line: plain reading text in read mode; in edit mode tap to edit inline
+ * and delete. No boxes — it reads like a page, not a form.
+ */
 @Composable
-private fun StoryLine(vm: AppViewModel, sessionId: String, item: JournalItem.Story) {
+private fun StoryLine(vm: AppViewModel, sessionId: String, item: JournalItem.Story, editable: Boolean) {
     var editing by remember(item.id) { mutableStateOf(false) }
     var draft by remember(item.id) { mutableStateOf(item.text) }
 
-    if (editing) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    if (editable && editing) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
                 modifier = Modifier.weight(1f),
                 minLines = 1,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 25.sp),
             )
             FilledIconButton(onClick = {
                 vm.updateStory(sessionId, item.id, draft)
@@ -309,37 +358,35 @@ private fun StoryLine(vm: AppViewModel, sessionId: String, item: JournalItem.Sto
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable { editing = true }
-            .padding(vertical = 5.dp, horizontal = 4.dp),
+            .then(if (editable) Modifier.clickable { editing = true; draft = item.text } else Modifier)
+            .padding(vertical = 4.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
-            text = "   ",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(
             item.text,
             Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.5.sp, lineHeight = 26.sp),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.5.sp, lineHeight = 27.sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        FilledIconButton(
-            onClick = { vm.deleteStory(sessionId, item.id) },
-            modifier = Modifier.padding(start = 6.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Icon(Icons.Filled.Delete, contentDescription = "Delete line", modifier = Modifier.padding(0.dp))
+        if (editable) {
+            FilledIconButton(
+                onClick = { vm.deleteStory(sessionId, item.id) },
+                modifier = Modifier.padding(start = 8.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = "Delete line")
+            }
         }
     }
 }
 
 /**
- * Roll callout, Obsidian-style (Option A): verdict-colored accent bar, compact
- * header (icon · label · fold chevron — no verdict while folded), and aligned
- * dice rows when unfolded. Rolls start folded: re-reading stays spoiler-free.
+ * Roll callout (Obsidian style): verdict-colored accent bar; header = icon · label ·
+ * chevron (no verdict while folded, so re-reading stays spoiler-free); unfolded body
+ * shows aligned dice rows and a timestamp.
  */
 @Composable
 private fun RollCallout(entry: RollLogEntry) {
@@ -358,10 +405,10 @@ private fun RollCallout(entry: RollLogEntry) {
 
     Card(
         onClick = { unfolded = !unfolded },
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         shape = RoundedCornerShape(10.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
         ),
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
@@ -371,10 +418,10 @@ private fun RollCallout(entry: RollLogEntry) {
                     .fillMaxHeight()
                     .background(verdictColor)
             )
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 9.dp)) {
+            Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(icon, fontSize = 14.sp)
-                    Spacer(Modifier.padding(start = 6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         entry.label,
                         Modifier.weight(1f),
@@ -388,7 +435,7 @@ private fun RollCallout(entry: RollLogEntry) {
                             fontWeight = FontWeight.Bold,
                             color = verdictColor,
                         )
-                        Spacer(Modifier.padding(start = 8.dp))
+                        Spacer(Modifier.width(8.dp))
                     }
                     Icon(
                         if (unfolded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -397,7 +444,7 @@ private fun RollCallout(entry: RollLogEntry) {
                     )
                 }
                 if (unfolded) {
-                    Spacer(Modifier.padding(2.dp))
+                    Spacer(Modifier.height(6.dp))
                     val rows = entry.rows
                     if (rows.isEmpty()) {
                         Text(
@@ -406,45 +453,69 @@ private fun RollCallout(entry: RollLogEntry) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        rows.forEach { row ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    row.label,
-                                    Modifier.width(78.dp),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    row.dice.joinToString(" ") { d -> "▣$d" }.ifEmpty { "—" },
-                                    Modifier.weight(1f),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    buildString {
-                                        if (row.bonus != null && row.bonus != 0) append(if (row.bonus > 0) "+" else "").append(row.bonus)
-                                        if (row.total != null) {
-                                            append("  =  ").append(row.total)
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
+                        rows.forEach { row -> CalloutRow(row) }
                         Text(
                             stampFormat.format(Instant.ofEpochMilli(entry.atEpochMillis).atZone(ZoneId.systemDefault())),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 3.dp),
+                            modifier = Modifier.padding(top = 6.dp, start = 2.dp),
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** One aligned dice row: label · dice tokens · bonus · total, evenly spaced. */
+@Composable
+private fun CalloutRow(row: com.obsidianroll.data.DiceRow) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 2.dp, bottom = 4.dp, top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            row.label,
+            Modifier.width(88.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (row.dice.isEmpty()) {
+                Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                row.dice.forEach { d ->
+                    Text(
+                        "▣ $d",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+            if (row.bonus != null && row.bonus != 0) {
+                Text(
+                    if (row.bonus > 0) "+${row.bonus}" else "${row.bonus}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 10.dp),
+                )
+            }
+            if (row.total != null) {
+                Text(
+                    "= ${row.total}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }

@@ -157,21 +157,41 @@ fun DieFace(die: DieType, value: Int?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Result of a free roll: each die type gets its own row and its own sum. */
+/** Result of a fresh roll: centered, refined; each die type keeps its own sum. */
 @Composable
 fun RollResultCard(result: RollResult, modifier: Modifier = Modifier) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), modifier = modifier) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(result.formulaLabel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
-            result.groups.forEach { group -> GroupRow(group) }
+    val multi = result.groups.size > 1
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
+        modifier = modifier,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (multi) {
+                Text(
+                    result.formulaLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            result.groups.forEach { group -> GroupRow(group, showLabel = multi) }
         }
     }
 }
 
 @Composable
-private fun GroupRow(group: GroupRoll) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+private fun GroupRow(group: GroupRoll, showLabel: Boolean) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (showLabel) {
             Text(group.group.label(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -180,12 +200,20 @@ private fun GroupRow(group: GroupRoll) {
                 Text("…", modifier = Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Text(
-            "sum = ${group.typeTotal}",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "sum",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 5.dp),
+            )
+            Text(
+                "${group.typeTotal}",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 
