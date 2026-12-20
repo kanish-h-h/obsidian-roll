@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Veiled Mountains: Ironlands region wallpaper, portrait 9:16 -->
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b111b"/>
+      <stop offset="55%" stop-color="#1c2a3a"/>
+      <stop offset="100%" stop-color="#080d14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b9d8ee" stop-opacity=".55"/>
+      <stop offset="45%" stop-color="#b9d8ee" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#b9d8ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b8c8d4" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#b8c8d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#000000" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".48"/>
+    </radialGradient>
+    <linearGradient id="peak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#52677a"/>
+      <stop offset="55%" stop-color="#24384a"/>
+      <stop offset="100%" stop-color="#101c28"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <circle cx="90" cy="130" r="2" fill="#e0ebf2" opacity="0.28"/>
+<circle cx="210" cy="240" r="1.4" fill="#e0ebf2" opacity="0.17"/>
+<circle cx="340" cy="110" r="2.2" fill="#e0ebf2" opacity="0.30"/>
+<circle cx="470" cy="210" r="1.2" fill="#e0ebf2" opacity="0.15"/>
+<circle cx="590" cy="90" r="1.8" fill="#e0ebf2" opacity="0.25"/>
+<circle cx="720" cy="180" r="1.3" fill="#e0ebf2" opacity="0.17"/>
+<circle cx="820" cy="100" r="2" fill="#e0ebf2" opacity="0.28"/>
+<circle cx="970" cy="260" r="1.5" fill="#e0ebf2" opacity="0.20"/>
+<circle cx="130" cy="390" r="1.2" fill="#e0ebf2" opacity="0.15"/>
+<circle cx="300" cy="340" r="1.8" fill="#e0ebf2" opacity="0.23"/>
+<circle cx="520" cy="330" r="1.1" fill="#e0ebf2" opacity="0.12"/>
+<circle cx="690" cy="390" r="1.6" fill="#e0ebf2" opacity="0.20"/>
+<circle cx="920" cy="430" r="1.2" fill="#e0ebf2" opacity="0.15"/>
+<circle cx="410" cy="470" r="1.4" fill="#e0ebf2" opacity="0.15"/>
+<circle cx="1010" cy="120" r="1.1" fill="#e0ebf2" opacity="0.15"/>
+  <circle cx="780" cy="250" r="190" fill="url(#glow)" opacity='.6'/>
+  <circle cx="780" cy="250" r="65" fill='#e0ebf2' opacity='.85'/>
+  <path d="M0 1050 L220 520 L360 760 L540 300 L720 720 L880 460 L1080 900 L1080 1400 L0 1400 Z" fill="url(#peak)"/>
+  <path d="M220 520 L160 650 L240 620 L290 680 L360 760 Z" fill='#c7d8e2' opacity='.65'/>
+  <path d="M540 300 L430 520 L520 470 L580 540 L650 500 L720 720 Z" fill='#d5e2ea' opacity='.75'/>
+  <path d="M880 460 L800 620 L870 580 L930 640 L1080 900 L960 700 Z" fill='#c7d8e2' opacity='.6'/>
+  <path d="M0 800 Q270 700 540 800 Q810 700 1080 800 L1080 1000 Q810 900 540 1000 Q270 900 0 1000 Z" fill="url(#mist)"/>
+  <path d="M0 1100 Q270 1000 540 1100 Q810 1000 1080 1100 L1080 1300 Q810 1200 540 1300 Q270 1200 0 1300 Z" fill="url(#mist)" opacity='.8'/>
+  <path d="M0 1450 L160 1250 L280 1370 L420 1200 L560 1380 L720 1220 L900 1390 L1080 1260 L1080 1920 L0 1920 Z" fill='#0c1620'/>
+  <g transform="translate(160 1600) scale(1.1)" fill="#081018">
+      <path d="M-18 0 L-10 -220 L-45 -300 L-12 -275 L0 -360 L14 -275 L48 -305 L12 -220 L20 0 Z"/>
+      <path d="M-8 -80 L-70 -150 L-58 -158 L0 -110 L65 -165 L75 -150 Z"/>
+    </g>
+  <g transform="translate(920 1580) scale(1.2)" fill="#081018">
+      <path d="M-18 0 L-10 -220 L-45 -300 L-12 -275 L0 -360 L14 -275 L48 -305 L12 -220 L20 0 Z"/>
+      <path d="M-8 -80 L-70 -150 L-58 -158 L0 -110 L65 -165 L75 -150 Z"/>
+    </g>
+  <g transform="translate(340 1480) scale(0.7)" fill="#0b151e">
+      <path d="M-18 0 L-10 -220 L-45 -300 L-12 -275 L0 -360 L14 -275 L48 -305 L12 -220 L20 0 Z"/>
+      <path d="M-8 -80 L-70 -150 L-58 -158 L0 -110 L65 -165 L75 -150 Z"/>
+    </g>
+  <ellipse cx="540" cy="1600" rx="700" ry="140" fill="url(#mist)"/>
+  <rect width="1080" height="1920" fill="url(#vignette)"/>
+</svg>
