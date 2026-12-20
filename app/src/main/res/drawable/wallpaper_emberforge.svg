@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#150d0b"/>
+      <stop offset="30%" stop-color="#211310"/>
+      <stop offset="60%" stop-color="#2e1a15"/>
+      <stop offset="100%" stop-color="#0d0706"/>
+    </linearGradient>
+    <linearGradient id="lava" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2b04c"/>
+      <stop offset="30%" stop-color="#d96c3a"/>
+      <stop offset="70%" stop-color="#c8452b"/>
+      <stop offset="100%" stop-color="#4a1a0a"/>
+    </linearGradient>
+    <radialGradient id="forgeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f2b04c" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#d96c3a" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#c8452b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ember" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f2b04c" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#d96c3a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  
+  <!-- Dark sky -->
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+  
+  <!-- Smoke clouds -->
+  <ellipse cx="200" cy="200" rx="300" ry="100" fill="#1a0f0a" opacity="0.4"/>
+  <ellipse cx="800" cy="150" rx="350" ry="120" fill="#1a0f0a" opacity="0.3"/>
+  <ellipse cx="500" cy="250" rx="400" ry="80" fill="#211310" opacity="0.2"/>
+  
+  <!-- Distant volcano/mountain -->
+  <path d="M0,600 L200,400 L400,550 L540,350 L700,520 L900,380 L1080,550 L1080,700 L0,700 Z" fill="#0d0706"/>
+  
+  <!-- Lava flows from mountain -->
+  <path d="M540,350 Q520,450 480,550 Q450,600 400,650" stroke="url(#lava)" stroke-width="15" fill="none" opacity="0.6"/>
+  <path d="M540,350 Q560,460 600,560 Q630,620 680,680" stroke="url(#lava)" stroke-width="12" fill="none" opacity="0.5"/>
+  <path d="M540,350 Q540,480 540,600" stroke="url(#lava)" stroke-width="8" fill="none" opacity="0.4"/>
+  
+  <!-- Glowing crater -->
+  <ellipse cx="540" cy="350" rx="60" ry="30" fill="url(#forgeGlow)"/>
+  <ellipse cx="540" cy="350" rx="30" ry="15" fill="#f2b04c" opacity="0.8"/>
+  
+  <!-- Ground -->
+  <rect y="700" width="1080" height="1220" fill="#0d0706"/>
+  
+  <!-- Lava river -->
+  <path d="M0,1000 Q270,950 540,1000 T1080,1000 L1080,1100 Q810,1050 540,1100 T0,1100 Z" fill="url(#lava)" opacity="0.7"/>
+  <path d="M0,1020 Q270,970 540,1020 T1080,1020 L1080,1080 Q810,1030 540,1080 T0,1080 Z" fill="#f2b04c" opacity="0.3"/>
+  
+  <!-- Lava glow on ground -->
+  <ellipse cx="540" cy="1050" rx="600" ry="80" fill="url(#forgeGlow)" opacity="0.4"/>
+  
+  <!-- Blacksmith forge/anvil area -->
+  <ellipse cx="540" cy="1400" rx="200" ry="100" fill="#1a0f0a"/>
+  <ellipse cx="540" cy="1400" rx="150" ry="70" fill="#211310"/>
+  
+  <!-- Forge fire -->
+  <circle cx="540" cy="1350" r="100" fill="url(#forgeGlow)"/>
+  <path d="M480,1400 Q500,1300 540,1350 Q580,1280 600,1400 Z" fill="url(#lava)"/>
+  <path d="M500,1400 Q520,1320 540,1360 Q560,1310 580,1400 Z" fill="#f2b04c" opacity="0.7"/>
+  
+  <!-- Anvil silhouette -->
+  <path d="M450,1450 L630,1450 L610,1480 L470,1480 Z" fill="#0d0706"/>
+  <rect x="500" y="1480" width="80" height="40" fill="#0d0706"/>
+  <rect x="480" y="1520" width="120" height="20" fill="#0d0706"/>
+  
+  <!-- Hammer -->
+  <line x1="620" y1="1420" x2="680" y2="1380" stroke="#2e1a15" stroke-width="8"/>
+  <rect x="670" y="1360" width="40" height="30" fill="#1a0f0a" transform="rotate(30 690 1375)"/>
+  
+  <!-- Sparks flying -->
+  <circle cx="550" cy="1300" r="4" fill="#f2b04c" opacity="0.8"/>
+  <circle cx="580" cy="1250" r="3" fill="#f2b04c" opacity="0.6"/>
+  <circle cx="520" cy="1280" r="3.5" fill="#f2b04c" opacity="0.7"/>
+  <circle cx="600" cy="1320" r="2.5" fill="#f2b04c" opacity="0.5"/>
+  <circle cx="490" cy="1260" r="3" fill="#f2b04c" opacity="0.6"/>
+  <circle cx="560" cy="1220" r="2" fill="#f2b04c" opacity="0.4"/>
+  <circle cx="540" cy="1180" r="2.5" fill="#f2b04c" opacity="0.5"/>
+  <circle cx="510" cy="1150" r="2" fill="#f2b04c" opacity="0.3"/>
+  <circle cx="590" cy="1200" r="2" fill="#f2b04c" opacity="0.4"/>
+  
+  <!-- Embers rising -->
+  <circle cx="300" cy="900" r="3" fill="#d96c3a" opacity="0.5"/>
+  <circle cx="750" cy="850" r="2.5" fill="#d96c3a" opacity="0.4"/>
+  <circle cx="400" cy="800" r="2" fill="#d96c3a" opacity="0.3"/>
+  <circle cx="650" cy="750" r="3" fill="#d96c3a" opacity="0.4"/>
+  <circle cx="200" cy="700" r="2" fill="#d96c3a" opacity="0.2"/>
+  <circle cx="850" cy="650" r="2.5" fill="#d96c3a" opacity="0.3"/>
+  
+  <!-- Lava cracks in foreground -->
+  <path d="M100,1600 Q150,1580 200,1620 Q250,1660 300,1640" stroke="url(#lava)" stroke-width="6" fill="none" opacity="0.5"/>
+  <path d="M800,1700 Q850,1680 900,1720 Q950,1760 1000,1740" stroke="url(#lava)" stroke-width="5" fill="none" opacity="0.4"/>
+  <path d="M400,1800 Q450,1780 500,1820" stroke="url(#lava)" stroke-width="4" fill="none" opacity="0.3"/>
+  
+  <!-- Dark rocks -->
+  <ellipse cx="150" cy="1500" rx="100" ry="150" fill="#0d0706"/>
+  <ellipse cx="150" cy="1500" rx="70" ry="110" fill="#150d0b"/>
+  
+  <ellipse cx="900" cy="1550" rx="120" ry="180" fill="#0d0706"/>
+  <ellipse cx="900" cy="1550" rx="80" ry="130" fill="#150d0b"/>
+</svg>

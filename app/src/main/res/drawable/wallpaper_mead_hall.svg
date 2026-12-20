@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a0f0a"/>
+      <stop offset="50%" stop-color="#2d1810"/>
+      <stop offset="100%" stop-color="#0d0806"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#c8452b" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#4a1a0a" stop-opacity="0.3"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="70%" r="50%">
+      <stop offset="0%" stop-color="#e8a04c" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#e8a04c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  
+  <!-- Sky -->
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+  
+  <!-- Stars -->
+  <circle cx="200" cy="150" r="2" fill="#ede3d4" opacity="0.6"/>
+  <circle cx="450" cy="200" r="1.5" fill="#ede3d4" opacity="0.4"/>
+  <circle cx="750" cy="120" r="2" fill="#ede3d4" opacity="0.5"/>
+  <circle cx="900" cy="250" r="1" fill="#ede3d4" opacity="0.3"/>
+  <circle cx="150" cy="300" r="1.5" fill="#ede3d4" opacity="0.4"/>
+  <circle cx="600" cy="180" r="1" fill="#ede3d4" opacity="0.5"/>
+  
+  <!-- Distant mountains -->
+  <path d="M0,600 L150,450 L300,550 L450,400 L600,520 L750,380 L900,500 L1080,420 L1080,1920 L0,1920 Z" fill="#1e1915" opacity="0.8"/>
+  
+  <!-- Mead hall silhouette -->
+  <path d="M200,900 L200,1200 L880,1200 L880,900 L540,750 Z" fill="#0d0806"/>
+  <rect x="220" y="920" width="640" height="280" fill="#1e1915"/>
+  
+  <!-- Roof beams -->
+  <line x1="540" y1="750" x2="220" y2="920" stroke="#2a221c" stroke-width="8"/>
+  <line x1="540" y1="750" x2="860" y2="920" stroke="#2a221c" stroke-width="8"/>
+  <line x1="540" y1="750" x2="540" y2="920" stroke="#2a221c" stroke-width="6"/>
+  
+  <!-- Door -->
+  <rect x="480" y="1050" width="120" height="150" fill="#0d0806" rx="60"/>
+  <rect x="490" y="1060" width="100" height="140" fill="#2a150f" rx="50"/>
+  
+  <!-- Fire glow from door -->
+  <ellipse cx="540" cy="1200" rx="200" ry="100" fill="url(#glow)"/>
+  
+  <!-- Fire in doorway -->
+  <path d="M500,1180 Q520,1100 540,1150 Q560,1080 580,1180 Z" fill="url(#fire)"/>
+  <path d="M510,1180 Q530,1120 540,1160 Q550,1110 570,1180 Z" fill="#ff6b35" opacity="0.6"/>
+  
+  <!-- Torches on walls -->
+  <circle cx="280" cy="1000" r="15" fill="#e8a04c" opacity="0.8"/>
+  <circle cx="280" cy="1000" r="25" fill="#e8a04c" opacity="0.3"/>
+  <circle cx="800" cy="1000" r="15" fill="#e8a04c" opacity="0.8"/>
+  <circle cx="800" cy="1000" r="25" fill="#e8a04c" opacity="0.3"/>
+  
+  <!-- Ground -->
+  <rect y="1200" width="1080" height="720" fill="#0d0806"/>
+  <rect y="1200" width="1080" height="50" fill="#1e1915" opacity="0.5"/>
+  
+  <!-- Rune stones foreground -->
+  <ellipse cx="150" cy="1400" rx="60" ry="100" fill="#2a221c"/>
+  <ellipse cx="150" cy="1400" rx="40" ry="70" fill="#1e1915"/>
+  <text x="150" y="1420" font-family="serif" font-size="40" fill="#b08d57" text-anchor="middle" opacity="0.6">ᚱ</text>
+  
+  <ellipse cx="900" cy="1500" rx="70" ry="120" fill="#2a221c"/>
+  <ellipse cx="900" cy="1500" rx="50" ry="90" fill="#1e1915"/>
+  <text x="900" y="1520" font-family="serif" font-size="45" fill="#b08d57" text-anchor="middle" opacity="0.6">ᚦ</text>
+  
+  <!-- Embers rising -->
+  <circle cx="400" cy="1100" r="3" fill="#e8a04c" opacity="0.6"/>
+  <circle cx="650" cy="1050" r="2" fill="#e8a04c" opacity="0.5"/>
+  <circle cx="550" cy="980" r="2.5" fill="#e8a04c" opacity="0.4"/>
+  <circle cx="480" cy="900" r="2" fill="#e8a04c" opacity="0.3"/>
+  <circle cx="620" cy="850" r="1.5" fill="#e8a04c" opacity="0.4"/>
+</svg>
