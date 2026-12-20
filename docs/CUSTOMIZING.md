@@ -1,0 +1,81 @@
+# Customizing
+
+Everything below can be done from inside the running app *or* in code — pick whichever
+suits you.
+
+## In the app (no rebuild needed)
+
+- **Add / edit moves** — *Moves ▸ ✏️ on any move* or *Moves ▸ Add your own move*.
+  Pick how it rolls: **Action** (1d6 + a stat vs 2d10; set a default stat or "Any" to
+  choose at roll time), **Progress** (2d10 vs a track score), or **Dice** (a free
+  formula like `2d10+1d6`).
+- **Save a dice recipe** — set up dice on the Dice tab, then *Save recipe as preset*.
+  Tap the preset to reroll it any time.
+- **Tracks & counters** — *Tracks ▸ New track / New counter*. Tracks are IronSworn
+  progress tracks (10 boxes × 4 ticks = score 0–10); counters are free number gauges
+  (health, spirit, supply…).
+- **Momentum** — *Tracks ▸ Momentum*: −10…+max. Tick it up/down; add it to action
+  rolls via the checkbox on a move card; **Burn Momentum** on a verdict replaces the
+  action score with your momentum and resets the track.
+- **Ask the Oracle** — the card at the top of *Moves*. Type the question, pick the
+  odds, ask. A match on the two dice flags "and yet…" (extreme result).
+- **Character** — *More ▸ Character*: name and the five stats (Edge, Heart, Iron,
+  Wits, Shadow). Move cards show your stat value on each chip.
+- **Theme & background** — *More ▸ Theme / Background Picture*.
+- **Backup** — *More ▸ Export everything as JSON* writes one file with moves, presets,
+  history, tracks, counters, momentum and settings. Import restores it. This is how
+  you move a campaign between phones or share a move set with a friend.
+
+## In code
+
+### Add a die type (e.g. d12)
+
+`app/src/main/java/com/obsidianroll/core/dice/Dice.kt` → add `D12(12, "d12")` to
+`DieType`. The Dice tab, formula parser and presets all pick it up automatically.
+
+### Ship extra moves by default
+
+`app/src/main/java/com/obsidianroll/data/Builtin.kt` → add entries to `Builtins.moves()`
+(they get the `builtin = true` flag so *Restore built-in moves* knows them). Users who
+already have data keep their own list; new installs get the new moves.
+
+### Add an Oracle-style table (e.g. Action/Theme prompts)
+
+The engine rolls `random.nextInt(100) + 1`-style values in `Oracle`. Add a table as a
+`List<String>` in `Builtins` and index it with `random.nextInt(list.size)` from a small
+composable next to the oracle card (see `OracleCard` in `MovesScreen.kt`).
+
+### Change sounds
+
+Replace the WAVs in `app/src/main/res/raw/` (`dice_rattle`, `dice_impact`,
+`verdict_strong`, `verdict_weak`, `verdict_miss`, `click`). Keep them short and mono;
+SoundPool plays them as-is. They are synthesized — regenerate variants by editing
+`/tmp/gen_sounds.py`-style scripts (plain Python, `wave` module).
+
+### Add unit tests for the rules
+
+`core/` has no Android imports, so plain JUnit tests work:
+
+```kotlin
+// app/src/test/java/com/obsidianroll/DiceTest.kt
+class DiceTest {
+    @Test fun `parses 2d10+1d6`() {
+        val groups = DiceEngine.parseFormula("2d10+1d6")!!
+        assertEquals(listOf(DieType.D10 to 2, DieType.D6 to 1), groups.map { it.die to it.count })
+    }
+    @Test fun `strong hit needs to beat both`() {
+        assertEquals(Verdict.STRONG_HIT, Verdict.of(8, 7, 3))
+        assertEquals(Verdict.WEAK_HIT, Verdict.of(7, 7, 3))
+        assertEquals(Verdict.MISS, Verdict.of(3, 7, 7))
+    }
+}
+```
+
+(Add `testImplementation("junit:junit:4.13.2")` to `app/build.gradle.kts` — the project
+doesn't ship test dependencies yet.)
+
+## Where the numbers come from
+
+- Move stats and the oracle thresholds follow Shawn Tomkin's **Ironsworn** (free
+  rulebook, CC-BY) — the same semantics the [IronVault](https://ironvault.quest/index.html)
+  plugin implements. This app is an unofficial companion tool.
