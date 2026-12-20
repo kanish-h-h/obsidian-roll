@@ -1,0 +1,157 @@
+package com.obsidianroll.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.obsidianroll.core.dice.DiceGroup
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.util.UUID
+
+private val Context.dataStore by preferencesDataStore(name = "obsidian_roll")
+
+/**
+ * Single persistence point. Everything is stored as JSON strings in DataStore and
+ * round-trips through [AllData], which is also the export/import format.
+ */
+class AppStore(private val context: Context) {
+
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private object Keys {
+        val character = stringPreferencesKey("character")
+        val moves = stringPreferencesKey("moves")
+        val presets = stringPreferencesKey("presets")
+        val history = stringPreferencesKey("history")
+        val tracks = stringPreferencesKey("tracks")
+        val counters = stringPreferencesKey("counters")
+        val momentum = intPreferencesKey("momentum")
+        val settings = stringPreferencesKey("settings")
+    }
+
+    val state: Flow<AppState> = context.dataStore.data.map { prefs ->
+        AppState(
+            character = prefs[Keys.character]?.let { decode<Character>(it) } ?: Character(),
+            moves = prefs[Keys.moves]?.let { decode<List<Move>>(it) } ?: Builtins.moves(),
+            presets = prefs[Keys.presets]?.let { decode<List<Preset>>(it) } ?: emptyList(),
+            history = prefs[Keys.history]?.let { decode<List<RollLogEntry>>(it) } ?: emptyList(),
+            tracks = prefs[Keys.tracks]?.let { decode<List<ProgressTrack>>(it) } ?: Builtins.defaultTracks(),
+            counters = prefs[Keys.counters]?.let { decode<List<Counter>>(it) } ?: Builtins.defaultCounters(),
+            momentum = prefs[Keys.momentum] ?: 0,
+            settings = prefs[Keys.settings]?.let { decode<Settings>(it) } ?: Settings(),
+        )
+    }
+
+    private inline fun <reified T> decode(raw: String): T? = try {
+        json.decodeFromString<T>(raw)
+    } catch (_: Exception) {
+        null
+    }
+
+    suspend fun setCharacter(character: Character) =
+        context.dataStore.edit { it[Keys.character] = json.encodeToString(character) }
+
+    suspend fun setMoves(moves: List<Move>) =
+        context.dataStore.edit { it[Keys.moves] = json.encodeToString(moves) }
+
+    suspend fun upsertMove(move: Move) {
+        val current = state.first().moves
+        setMoves(listOf(move) + current.filterNot { it.id == move.id })
+    }
+
+    suspend fun deleteMove(id: String) {
+        val current = state.first().moves
+        setMoves(current.filterNot { it.id == id })
+    }
+
+    suspend fun restoreBuiltinMoves() {
+        val custom = state.first().moves.filterNot { it.builtin }
+        setMoves(Builtins.moves() + custom)
+    }
+
+    suspend fun addPreset(name: String, groups: List<DiceGroup>) {
+        val current = state.first().presets
+        context.dataStore.edit {
+            it[Keys.presets] = json.encodeToString(current + Preset(UUID.randomUUID().toString(), name, groups))
+        }
+    }
+
+    suspend fun deletePreset(id: String) {
+        val current = state.first().presets
+        context.dataStore.edit { it[Keys.presets] = json.encodeToString(current.filterNot { p -> p.id == id }) }
+    }
+
+    suspend fun log(entry: RollLogEntry) {
+        val current = state.first().history
+        val trimmed = (listOf(entry) + current).take(HISTORY_CAP)
+        context.dataStore.edit { it[Keys.history] = json.encodeToString(trimmed) }
+    }
+
+    suspend fun clearHistory() = context.dataStore.edit { it[Keys.history] = "[]" }
+
+    suspend fun upsertTrack(track: ProgressTrack) {
+        val current = state.first().tracks
+        context.dataStore.edit {
+            it[Keys.tracks] = json.encodeToString(listOf(track) + current.filterNot { t -> t.id == track.id })
+        }
+    }
+
+    suspend fun deleteTrack(id: String) {
+        val current = state.first().tracks
+        context.dataStore.edit { it[Keys.tracks] = json.encodeToString(current.filterNot { t -> t.id == id }) }
+    }
+
+    suspend fun upsertCounter(counter: Counter) {
+        val current = state.first().counters
+        context.dataStore.edit {
+            it[Keys.counters] = json.encodeToString(listOf(counter) + current.filterNot { c -> c.id == counter.id })
+        }
+    }
+
+    suspend fun deleteCounter(id: String) {
+        val current = state.first().counters
+        context.dataStore.edit { it[Keys.counters] = json.encodeToString(current.filterNot { c -> c.id == id }) }
+    }
+
+    suspend fun setMomentum(value: Int) =
+        context.dataStore.edit { it[Keys.momentum] = value }
+
+    suspend fun setSettings(settings: Settings) =
+        context.dataStore.edit { it[Keys.settings] = json.encodeToString(settings) }
+
+    suspend fun export(): AllData {
+        val s = state.first()
+        return AllData(
+            character = s.character,
+            moves = s.moves,
+            presets = s.presets,
+            history = s.history,
+            tracks = s.tracks,
+            counters = s.counters,
+            momentum = s.momentum,
+            settings = s.settings,
+        )
+    }
+
+    suspend fun import(data: AllData) {
+        context.dataStore.edit {
+            it[Keys.character] = json.encodeToString(data.character)
+            it[Keys.moves] = json.encodeToString(data.moves)
+            it[Keys.presets] = json.encodeToString(data.presets)
+            it[Keys.history] = json.encodeToString(data.history)
+            it[Keys.tracks] = json.encodeToString(data.tracks)
+            it[Keys.counters] = json.encodeToString(data.counters)
+            it[Keys.momentum] = data.momentum
+            it[Keys.settings] = json.encodeToString(data.settings)
+        }
+    }
+
+    companion object {
+        const val HISTORY_CAP = 200
+    }
+}
