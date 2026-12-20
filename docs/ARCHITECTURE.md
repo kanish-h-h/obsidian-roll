@@ -5,7 +5,8 @@ networking, no DI framework — deliberately small and hackable.
 
 ```
 app/src/main/java/com/obsidianroll/
-├── MainActivity.kt              Compose shell: background, bottom navigation, theme
+├── MainActivity.kt              Compose shell: fullscreen immersive, background, bottom
+│                                navigation (Dice / Moves / Character / History / More)
 ├── core/                        Pure Kotlin, no Android imports — unit-testable logic
 │   ├── dice/Dice.kt             DieType, DiceGroup, formula parser, roller (per-type sums)
 │   └── ironsworn/Resolve.kt     Stats, action/progress rolls, verdicts, momentum burn, Oracle

@@ -56,12 +56,17 @@ data class RollLogEntry(
     }
 }
 
+/** Whether a progress track is a main vow (shown first) or another kind of track. */
+@Serializable
+enum class TrackKind(val label: String) { VOW("Vow"), OTHER("Other") }
+
 /** A quest/journey/fight style progress track: 10 boxes of 4 ticks. */
 @Serializable
 data class ProgressTrack(
     val id: String,
     val name: String,
     val rank: TrackRank = TrackRank.DANGEROUS,
+    val kind: TrackKind = TrackKind.OTHER,
     val ticks: Int = 0,
 ) {
     val clampedTicks: Int get() = ticks.coerceIn(0, 40)
@@ -72,17 +77,19 @@ data class ProgressTrack(
 @Serializable
 data class Counter(val id: String, val name: String, val value: Int = 0, val min: Int = 0, val max: Int = 20)
 
-/** Character sheet: name + the five stats. */
+/** Character sheet: name + alias + description + the five stats. */
 @Serializable
 data class Character(
     val name: String = "Ironsworn",
+    val alias: String = "",
+    val description: String = "",
     val stats: Map<Stat, Int> = mapOf(
         Stat.EDGE to 2, Stat.HEART to 2, Stat.IRON to 1, Stat.WITS to 3, Stat.SHADOW to 1,
     ),
 )
 
 @Serializable
-enum class BackgroundStyle { STONE, FOREST, ICE, EMBER }
+enum class BackgroundStyle { STONE, FOREST, SWAMP, ICE, EMBER }
 
 /** A theme is pure data — add one for another TTRPG without touching UI code. */
 @Serializable

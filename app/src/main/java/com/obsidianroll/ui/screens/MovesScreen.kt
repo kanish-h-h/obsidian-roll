@@ -1,9 +1,9 @@
 package com.obsidianroll.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,21 +11,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,8 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.obsidianroll.core.dice.DiceEngine
 import com.obsidianroll.core.ironsworn.ChallengeRoll
 import com.obsidianroll.core.ironsworn.OracleOdds
 import com.obsidianroll.core.ironsworn.OracleResult
@@ -44,19 +41,21 @@ import com.obsidianroll.core.ironsworn.Stat
 import com.obsidianroll.data.Move
 import com.obsidianroll.data.MoveMode
 import com.obsidianroll.ui.AppViewModel
+import com.obsidianroll.ui.components.DropdownField
 import com.obsidianroll.ui.components.SectionHeader
 import com.obsidianroll.ui.components.VerdictCard
 
 /**
- * The move book: built-in IronSworn moves plus anything the user adds. Every move
- * is editable — the rules text lives in data, not code (docs/CUSTOMIZING.md).
+ * The move book: search box, categories as expandable folders, roll controls with
+ * dropdowns. Editing lives in Settings (More ▸ Edit Moves) to keep this tab clean.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MovesScreen(vm: AppViewModel) {
     val state = vm.state.collectAsState()
-    var expandedMoveId by rememberSaveable { mutableStateOf<String?>(null) }
-    var editingMove by remember { mutableStateOf<Move?>(null) }
-    var addingMove by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var openCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var rollMoveId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         Modifier
@@ -67,54 +66,161 @@ fun MovesScreen(vm: AppViewModel) {
     ) {
         OracleCard(vm)
 
-        val moves = state.value.moves
+        SectionHeader("Move Book")
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text("Search moves") },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        val q = query.trim().lowercase()
+        val moves = state.value.moves.filter {
+            q.isEmpty() || it.name.lowercase().contains(q) || it.description.lowercase().contains(q) ||
+                it.category.lowercase().contains(q)
+        }
         val categories = moves.map { it.category }.distinct()
         categories.forEach { category ->
-            SectionHeader(category)
-            moves.filter { it.category == category }.forEach { move ->
-                MoveCard(
-                    vm = vm,
-                    move = move,
-                    expanded = expandedMoveId == move.id,
-                    onToggle = { expandedMoveId = if (expandedMoveId == move.id) null else move.id },
-                    onEdit = { editingMove = move },
+            val open = q.isNotEmpty() || openCategory == category
+            CategoryHeader(
+                title = category,
+                count = moves.count { it.category == category },
+                open = open,
+                onToggle = { openCategory = if (openCategory == category) null else category },
+            )
+            AnimatedVisibility(visible = open) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    moves.filter { it.category == category }.forEach { move ->
+                        MoveCard(
+                            vm = vm,
+                            move = move,
+                            expanded = rollMoveId == move.id,
+                            onToggle = { rollMoveId = if (rollMoveId == move.id) null else move.id },
+                        )
+                    }
+                }
+            }
+        }
+        if (moves.isEmpty()) {
+            Text(
+                "No moves match your search.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            "Add or edit moves in More ▸ Edit Moves.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun CategoryHeader(title: String, count: Int, open: Boolean, onToggle: () -> Unit) {
+    Card(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
+            Text(
+                title,
+                Modifier.weight(1f).padding(start = 8.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text("$count", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun MoveCard(
+    vm: AppViewModel,
+    move: Move,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    var roll by remember(move.id) { mutableStateOf<ChallengeRoll?>(null) }
+    val defaultStat = (move.mode as? MoveMode.Action)?.stat
+    var selectedStat by remember(move.id) { mutableStateOf(defaultStat ?: Stat.EDGE) }
+    var addMomentum by remember(move.id) { mutableStateOf(false) }
+    var selectedTrackId by rememberSaveable(move.id) { mutableStateOf("") }
+    val character = vm.state.collectAsState().value.character
+
+    Card(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(move.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                move.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (expanded) Int.MAX_VALUE else 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+
+            if (expanded) {
+                when (val mode = move.mode) {
+                    is MoveMode.Action -> {
+                        DropdownField(
+                            label = "Stat",
+                            options = Stat.entries.toList(),
+                            selected = selectedStat,
+                            optionLabel = { s -> "${s.label} (${character.stats[s] ?: 0})" },
+                            onSelect = { selectedStat = it },
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = addMomentum, onCheckedChange = { addMomentum = it })
+                            Text("Add momentum (+${vm.state.value.momentum})")
+                        }
+                        Button(onClick = { roll = vm.rollMove(move, selectedStat, addMomentum) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Roll +${selectedStat.label}")
+                        }
+                    }
+                    is MoveMode.Progress -> {
+                        val tracks = vm.state.value.tracks
+                        if (selectedTrackId.isEmpty() && tracks.isNotEmpty()) selectedTrackId = tracks.first().id
+                        DropdownField(
+                            label = "Progress track",
+                            options = tracks,
+                            selected = tracks.firstOrNull { it.id == selectedTrackId } ?: tracks.firstOrNull(),
+                            optionLabel = { t -> "${t.name} (score ${t.score})" },
+                            onSelect = { selectedTrackId = it.id },
+                        )
+                        val track = tracks.firstOrNull { it.id == selectedTrackId } ?: tracks.firstOrNull()
+                        Button(
+                            onClick = { track?.let { roll = vm.rollProgress(it, move.name) } },
+                            enabled = track != null,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Roll vs ${track?.name ?: "progress"}")
+                        }
+                        Text(
+                            "Mark progress on the Character tab, then resolve here.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    is MoveMode.Free -> {
+                        Button(onClick = {
+                            DiceEngine.parseFormula(mode.formula)?.let { vm.rollFree(it, label = move.name) }
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Roll ${mode.formula}")
+                        }
+                    }
+                }
+            }
+
+            roll?.let { r ->
+                VerdictCard(
+                    roll = r,
+                    onBurn = if (move.mode is MoveMode.Action && vm.state.value.momentum > 0) {
+                        { roll = vm.burnMomentum(r, move.name, character.stats[selectedStat] ?: 0) }
+                    } else null,
                 )
             }
         }
-
-        Button(
-            onClick = { addingMove = true },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = null)
-            Text("  Add your own move")
-        }
-    }
-
-    if (editingMove != null) {
-        MoveEditorDialog(
-            initial = editingMove!!,
-            onDismiss = { editingMove = null },
-            onSave = {
-                vm.upsertMove(it)
-                editingMove = null
-            },
-            onDelete = {
-                vm.deleteMove(editingMove!!.id)
-                editingMove = null
-            },
-        )
-    }
-    if (addingMove) {
-        MoveEditorDialog(
-            initial = null,
-            onDismiss = { addingMove = false },
-            onSave = {
-                vm.upsertMove(it)
-                addingMove = false
-            },
-            onDelete = null,
-        )
     }
 }
 
@@ -122,9 +228,8 @@ fun MovesScreen(vm: AppViewModel) {
 @Composable
 private fun OracleCard(vm: AppViewModel) {
     var question by rememberSaveable { mutableStateOf("") }
-    var oddsIndex by rememberSaveable { mutableStateOf(2) }
+    var selectedOdds by rememberSaveable { mutableStateOf(OracleOdds.FIFTY_FIFTY) }
     var result by remember { mutableStateOf<OracleResult?>(null) }
-    val odds = OracleOdds.entries
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -136,141 +241,44 @@ private fun OracleCard(vm: AppViewModel) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                odds.forEach { o ->
-                    FilterChip(
-                        selected = odds[oddsIndex] == o,
-                        onClick = { oddsIndex = odds.indexOf(o) },
-                        label = { Text(o.label, style = MaterialTheme.typography.labelLarge) },
-                    )
-                }
-            }
-            Button(onClick = { result = vm.rollOracle(odds[oddsIndex], question) }, modifier = Modifier.fillMaxWidth()) {
+            DropdownField(
+                label = "Odds",
+                options = OracleOdds.entries.toList(),
+                selected = selectedOdds,
+                optionLabel = { it.label },
+                onSelect = { selectedOdds = it },
+            )
+            Button(onClick = { result = vm.rollOracle(selectedOdds, question) }, modifier = Modifier.fillMaxWidth()) {
                 Text("Ask")
             }
             result?.let { r ->
-                Text(
-                    if (r.isYes) "YES" else "NO",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = if (r.isYes) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-                )
-                if (r.isMatch) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "Match on ${r.tens}|${r.units} — and yet… an extreme result or twist.",
-                        color = MaterialTheme.colorScheme.secondary,
+                        if (r.isYes) "YES" else "NO",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = if (r.isYes) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
                     )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun MoveCard(
-    vm: AppViewModel,
-    move: Move,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    onEdit: () -> Unit,
-) {
-    var roll by remember(move.id) { mutableStateOf<ChallengeRoll?>(null) }
-    var selectedStat by remember(move.id) { mutableStateOf((move.mode as? MoveMode.Action)?.stat ?: Stat.EDGE) }
-    var addMomentum by remember(move.id) { mutableStateOf(false) }
-    var selectedTrackId by rememberSaveable(move.id) { mutableStateOf("") }
-
-    Card(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    move.name,
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, "Edit ${move.name}") }
-            }
-            Text(
-                move.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = if (expanded) Int.MAX_VALUE else 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            when (val mode = move.mode) {
-                is MoveMode.Action -> {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Stat.entries.forEach { stat ->
-                            FilterChip(
-                                selected = selectedStat == stat,
-                                onClick = { selectedStat = stat },
-                                label = {
-                                    Text(
-                                        "${stat.label} ${vm.state.value.character.stats[stat] ?: 0}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                },
-                            )
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = addMomentum, onCheckedChange = { addMomentum = it })
-                        Text("Add momentum (+${vm.state.value.momentum})")
-                    }
-                    Button(onClick = { roll = vm.rollMove(move, selectedStat, addMomentum) }) {
-                        Text("Roll ${selectedStat.label}")
-                    }
-                }
-                is MoveMode.Progress -> {
-                    val tracks = vm.state.value.tracks
-                    if (selectedTrackId.isEmpty() && tracks.isNotEmpty()) selectedTrackId = tracks.first().id
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        tracks.forEach { track ->
-                            FilterChip(
-                                selected = selectedTrackId == track.id,
-                                onClick = { selectedTrackId = track.id },
-                                label = { Text("${track.name} (${track.score})") },
-                            )
-                        }
-                    }
-                    val track = tracks.firstOrNull { it.id == selectedTrackId } ?: tracks.firstOrNull()
-                    Button(
-                        onClick = { track?.let { roll = vm.rollProgress(it, move.name) } },
-                        enabled = track != null,
-                    ) {
-                        Text("Roll vs ${track?.name ?: "progress"} (${track?.score ?: 0})")
-                    }
                     Text(
-                        "Mark progress on the Tracks tab, then resolve here.",
+                        "d100 = ${r.value} (${r.tens}|${r.units})",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (r.isMatch) {
+                        Text(
+                            "Match — and yet… an extreme result or twist.",
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
                 }
-                is MoveMode.Free -> {
-                    Button(onClick = {
-                        val groups = com.obsidianroll.core.dice.DiceEngine.parseFormula(mode.formula)
-                        if (groups != null) {
-                            vm.rollFree(groups, label = move.name)
-                        }
-                    }) { Text("Roll ${mode.formula}") }
-                }
-            }
-
-            roll?.let { r ->
-                VerdictCard(
-                    roll = r,
-                    onBurn = if (move.mode is MoveMode.Action && vm.state.value.momentum > 0) {
-                        { roll = vm.burnMomentum(r, move.name, vm.state.value.character.stats[selectedStat] ?: 0) }
-                    } else null,
-                )
             }
         }
     }
 }
 
+/** Move add/edit dialog — used from Settings (More ▸ Edit Moves). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MoveEditorDialog(
+fun MoveEditorDialog(
     initial: Move?,
     onDismiss: () -> Unit,
     onSave: (Move) -> Unit,
@@ -279,48 +287,54 @@ private fun MoveEditorDialog(
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var category by remember { mutableStateOf(initial?.category ?: "Custom") }
     var description by remember { mutableStateOf(initial?.description ?: "") }
-    var modeKind by remember { mutableStateOf(
-        when (initial?.mode) {
-            is MoveMode.Action -> 0
-            is MoveMode.Progress -> 1
-            is MoveMode.Free -> 2
-            null -> 0
-        }
-    ) }
+    var modeKind by remember {
+        mutableStateOf(
+            when (initial?.mode) {
+                is MoveMode.Action -> 0
+                is MoveMode.Progress -> 1
+                is MoveMode.Free -> 2
+                null -> 0
+            }
+        )
+    }
     var stat by remember { mutableStateOf((initial?.mode as? MoveMode.Action)?.stat) }
     var formula by remember { mutableStateOf((initial?.mode as? MoveMode.Free)?.formula ?: "1d6") }
+    var statChosen by remember { mutableStateOf((initial?.mode as? MoveMode.Action)?.stat != null) }
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "New Move" else "Edit Move") },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = { Text(if (initial == null) "New Move" else "Edit Move", color = MaterialTheme.colorScheme.onSurface) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category") }, singleLine = true)
+                OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category (folder)") }, singleLine = true)
                 OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description / rules text") })
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf("Action", "Progress", "Dice").forEachIndexed { i, label ->
-                        SegmentedButton(
-                            selected = modeKind == i,
-                            onClick = { modeKind = i },
-                            shape = SegmentedButtonDefaults.itemShape(i, 3),
-                        ) { Text(label) }
-                    }
-                }
+                DropdownField(
+                    label = "How it rolls",
+                    options = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)"),
+                    selected = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)")[modeKind],
+                    optionLabel = { it },
+                    onSelect = { modeKind = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)").indexOf(it) },
+                )
                 when (modeKind) {
                     0 -> {
-                        Text("Default stat (choose “Any” to pick at roll time)")
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(selected = stat == null, onClick = { stat = null }, label = { Text("Any") })
-                            Stat.entries.forEach { s ->
-                                FilterChip(selected = stat == s, onClick = { stat = s }, label = { Text(s.label) })
-                            }
-                        }
+                        DropdownField(
+                            label = "Default stat (Any = choose at roll time)",
+                            options = listOf<Any?>(null) + Stat.entries.toList(),
+                            selected = if (statChosen) stat else null,
+                            optionLabel = { (it as? Stat)?.label ?: "Any (pick at roll time)" },
+                            onSelect = {
+                                stat = it as? Stat
+                                statChosen = true
+                            },
+                        )
                     }
-                    1 -> Text("Rolls 2d10 against the progress score of the track you pick on the card.")
-                    else -> {
-                        OutlinedTextField(value = formula, onValueChange = { formula = it }, label = { Text("Formula, e.g. 2d10+1d6") }, singleLine = true)
-                    }
+                    1 -> Text(
+                        "Rolls 2d10 against the progress score of the track you pick on the move card.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    else -> OutlinedTextField(value = formula, onValueChange = { formula = it }, label = { Text("Formula, e.g. 2d10+1d6") }, singleLine = true)
                 }
             }
         },
@@ -328,7 +342,7 @@ private fun MoveEditorDialog(
             Button(onClick = {
                 if (name.isBlank()) return@Button
                 val mode = when (modeKind) {
-                    0 -> MoveMode.Action(stat)
+                    0 -> MoveMode.Action(if (statChosen) stat else null)
                     1 -> MoveMode.Progress("")
                     else -> MoveMode.Free(formula)
                 }
@@ -343,12 +357,14 @@ private fun MoveEditorDialog(
         dismissButton = {
             Row {
                 if (onDelete != null) {
-                    TextButton(onClick = onDelete, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                        Icon(Icons.Filled.Delete, contentDescription = null)
-                        Text(" Delete")
+                    androidx.compose.material3.TextButton(
+                        onClick = onDelete,
+                        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
+                        androidx.compose.material3.Text("Delete")
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text("Cancel") }
             }
         },
     )
