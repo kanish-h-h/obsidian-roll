@@ -64,8 +64,7 @@ class AppStore(private val context: Context) {
         context.dataStore.edit { it[Keys.moves] = json.encodeToString(moves) }
 
     suspend fun upsertMove(move: Move) {
-        val current = state.first().moves
-        setMoves(listOf(move) + current.filterNot { it.id == move.id })
+        setMoves(state.first().moves.replaced(move) { it.id })
     }
 
     suspend fun deleteMove(id: String) {
@@ -99,10 +98,8 @@ class AppStore(private val context: Context) {
     suspend fun clearHistory() = context.dataStore.edit { it[Keys.history] = "[]" }
 
     suspend fun upsertTrack(track: ProgressTrack) {
-        val current = state.first().tracks
-        context.dataStore.edit {
-            it[Keys.tracks] = json.encodeToString(listOf(track) + current.filterNot { t -> t.id == track.id })
-        }
+        val updated = state.first().tracks.replaced(track) { it.id }
+        context.dataStore.edit { it[Keys.tracks] = json.encodeToString(updated) }
     }
 
     suspend fun deleteTrack(id: String) {
@@ -111,10 +108,8 @@ class AppStore(private val context: Context) {
     }
 
     suspend fun upsertCounter(counter: Counter) {
-        val current = state.first().counters
-        context.dataStore.edit {
-            it[Keys.counters] = json.encodeToString(listOf(counter) + current.filterNot { c -> c.id == counter.id })
-        }
+        val updated = state.first().counters.replaced(counter) { it.id }
+        context.dataStore.edit { it[Keys.counters] = json.encodeToString(updated) }
     }
 
     suspend fun deleteCounter(id: String) {
@@ -123,12 +118,8 @@ class AppStore(private val context: Context) {
     }
 
     suspend fun upsertSession(session: Session) {
-        val current = state.first().sessions
-        context.dataStore.edit {
-            it[Keys.sessions] = json.encodeToString(
-                listOf(session) + current.filterNot { s -> s.id == session.id }
-            )
-        }
+        val updated = state.first().sessions.replaced(session) { it.id }
+        context.dataStore.edit { it[Keys.sessions] = json.encodeToString(updated) }
     }
 
     suspend fun deleteSession(id: String) {
@@ -177,6 +168,13 @@ class AppStore(private val context: Context) {
             it[Keys.momentum] = data.momentum
             it[Keys.settings] = json.encodeToString(data.settings)
         }
+    }
+
+
+    /** Replaces an item at its original position (appends only when new) — keeps list order stable. */
+    private fun <T> List<T>.replaced(item: T, idOf: (T) -> String): List<T> {
+        val idx = indexOfFirst { idOf(it) == idOf(item) }
+        return if (idx >= 0) toMutableList().apply { this[idx] = item } else listOf(item) + this
     }
 
     companion object {

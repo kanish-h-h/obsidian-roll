@@ -27,17 +27,30 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Name APK after version
+        id: version
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          cp app/build/outputs/apk/debug/app-debug.apk "obsidian-roll-v${VERSION}.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ObsidianRoll-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: obsidian-roll-v${{ steps.version.outputs.version }}
+          path: obsidian-roll-v${{ steps.version.outputs.version }}.apk
 
       - name: Publish to "latest" release (main only)
         if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Latest build
-          files: app/build/outputs/apk/debug/app-debug.apk
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="obsidian-roll-v${{ steps.version.outputs.version }}.apk"
+          gh release view latest || gh release create latest --title "Latest build" --notes "Fresh APK from main. Install: download, tap, allow unknown apps."
+          # drop outdated apks so the release always carries exactly the current one
+          for asset in $(gh release view latest --json assets --jq '.assets[].name'); do
+            if [ "$asset" != "$APK" ]; then
+              gh release delete-asset latest "$asset" --yes || true
+            fi
+          done
+          gh release upload latest "$APK" --clobber

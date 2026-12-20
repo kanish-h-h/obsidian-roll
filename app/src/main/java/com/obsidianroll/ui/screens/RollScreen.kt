@@ -114,7 +114,7 @@ fun RollScreen(vm: AppViewModel) {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(recentRolls.drop(1)) { past ->
+                items(recentRolls.drop(1).take(8)) { past ->
                     PastRollCard(past)
                 }
             }
@@ -239,7 +239,7 @@ private fun PastRollCard(result: RollResult) {
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
         modifier = Modifier
-            .width(250.dp)
+            .width(104.dp)
             .padding(vertical = 2.dp),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
