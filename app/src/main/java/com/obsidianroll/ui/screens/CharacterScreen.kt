@@ -254,7 +254,7 @@ private fun MomentumCard(vm: AppViewModel) {
                     Text("Reset to +${state.value.settings.momentumReset}")
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Max", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FilledIconButton(onClick = { vm.updateSettings { it.copy(momentumMax = (it.momentumMax - 1).coerceIn(5, 10)) } }, enabled = max > 5) {
                     Icon(Icons.Filled.Remove, contentDescription = "Lower max momentum")
@@ -263,7 +263,9 @@ private fun MomentumCard(vm: AppViewModel) {
                 FilledIconButton(onClick = { vm.updateSettings { it.copy(momentumMax = (it.momentumMax + 1).coerceIn(5, 10)) } }, enabled = max < 10) {
                     Icon(Icons.Filled.Add, contentDescription = "Raise max momentum")
                 }
-                Text("Burn reset", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Burn reset", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FilledIconButton(onClick = { vm.updateSettings { it.copy(momentumReset = (it.momentumReset - 1).coerceIn(-2, 8)) } }) {
                     Icon(Icons.Filled.Remove, contentDescription = "Lower burn reset")
                 }

@@ -222,7 +222,7 @@ private fun Colophon() {
             color = MaterialTheme.colorScheme.tertiary,
         )
         Text(
-            "v0.2.1 · a solo companion for the Ironlands",
+            "v0.2.2 · a solo companion for the Ironlands",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
