@@ -17,11 +17,14 @@ data class ThemeDef(
     val onSurface: Long,        // main text
     val onSurfaceDim: Long,     // secondary text
     val scrimAlpha: Float = 0.72f,  // dimming over a custom background picture
-    val backgroundStyle: BackgroundStyle = BackgroundStyle.STONE, // procedural scene
+    val backgroundStyle: BackgroundStyle = BackgroundStyle.STONE, // STONE/FOREST/SWAMP/ICE/EMBER
 )
 ```
 
-## Add a theme (the Starforged-style example)
+## Add a theme
+
+The built-ins are the nine Ironlands regions (rulebook p. 112) plus the classic
+Iron & Ember look. To add another — for a new region or a whole new game:
 
 1. Open `app/src/main/java/com/obsidianroll/data/Builtin.kt`.
 2. Add a `ThemeDef` and append it to `all`:

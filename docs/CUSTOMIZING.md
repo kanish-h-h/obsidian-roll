@@ -5,23 +5,23 @@ suits you.
 
 ## In the app (no rebuild needed)
 
-- **Add / edit moves** — *Moves ▸ ✏️ on any move* or *Moves ▸ Add your own move*.
+- **Add / edit moves** — *More ▸ Edit Moves* (new move, or ✏️ on any move).
   Pick how it rolls: **Action** (1d6 + a stat vs 2d10; set a default stat or "Any" to
   choose at roll time), **Progress** (2d10 vs a track score), or **Dice** (a free
   formula like `2d10+1d6`).
 - **Save a dice recipe** — set up dice on the Dice tab, then *Save recipe as preset*.
   Tap the preset to reroll it any time.
-- **Tracks & counters** — *Tracks ▸ New track / New counter*. Tracks are IronSworn
+- **Tracks & counters** — *Character ▸ New track / New counter*. Tracks are IronSworn
   progress tracks (10 boxes × 4 ticks = score 0–10); counters are free number gauges
   (health, spirit, supply…).
-- **Momentum** — *Tracks ▸ Momentum*: −10…+max. Tick it up/down; add it to action
+- **Momentum** — *Character ▸ Momentum*: −10…+max, with max and burn-reset values. Tick it up/down; add it to action
   rolls via the checkbox on a move card; **Burn Momentum** on a verdict replaces the
   action score with your momentum and resets the track.
 - **Ask the Oracle** — the card at the top of *Moves*. Type the question, pick the
   odds, ask. A match on the two dice flags "and yet…" (extreme result).
-- **Character** — *More ▸ Character*: name and the five stats (Edge, Heart, Iron,
+- **Character identity** — *Character ▸ ✏️*: name, alias, description, and the five stats (Edge, Heart, Iron,
   Wits, Shadow). Move cards show your stat value on each chip.
-- **Theme & background** — *More ▸ Theme / Background Picture*.
+- **Theme & background** — *More ▸ Region of the Ironlands* (dropdown) / *Background Picture*.
 - **Backup** — *More ▸ Export everything as JSON* writes one file with moves, presets,
   history, tracks, counters, momentum and settings. Import restores it. This is how
   you move a campaign between phones or share a move set with a friend.

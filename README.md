@@ -10,25 +10,29 @@ TTRPG later, you add a new theme and a new move set — no engine changes requir
 
 ## Features
 
-- **Free dice roller** — d4 / d6 / d8 / d10 / d20 / d100, any combination (`2d10 + 1d6`).
-  Results are **summed per die type**, never lumped into one total, and each individual
-  die is shown. Optional per-group modifiers.
+- **Free dice roller** — d4 / d6 / d8 / d10 / d20 / d100 as compact cards with −/+
+  counters, any combination (`2d10 + 1d6`). Results are **summed per die type**, never
+  lumped into one total, and each individual die is shown. Optional per-group modifiers.
 - **IronSworn moves** — the core move set built in. One tap rolls `1d6 + stat` against
   `2d10` challenge dice and scores the verdict (Strong Hit / Weak Hit / Miss) with
   match detection, exactly like [IronVault](https://ironvault.quest/index.html).
-- **Custom moves** — add or edit moves (name, description, stat, dice formula) so you
-  can extend the game with your own content.
-- **Momentum** — the full −10…+10 track, add-to-roll and burn mechanics.
-- **Progress & counters** — IronSworn-style progress tracks (10 boxes × 4 ticks) and
-  free counters for anything else.
+- **Custom moves** — searchable move book with expandable category folders; add and
+  edit moves (name, description, stat, dice formula) from *More ▸ Edit Moves*.
+- **Character tab** — identity (name, alias, description), the five stats, momentum
+  (−10…+10, burn reset config), counters, and IronSworn progress tracks (10 boxes ×
+  4 ticks) with main vows first and other tracks below.
 - **Roll history** — every roll recorded with dice, values and verdict.
 - **Saved presets** — store any recipe (`2d10 + 1d6 + 2`) as a one-tap button.
-- **Themes** — IronSworn's dark "iron & ember" look by default; themes are JSON
-  definitions (colors + imagery) so new TTRPG themes plug in without code changes.
+- **Themes** — the nine regions of the Ironlands (Hinterlands, Deep Wilds, Flooded
+  Lands, Tempest Hills, …) as dark, high-contrast themes, picked from a dropdown.
+  Themes are data definitions so new TTRPG themes plug in without code changes.
 - **Custom background** — pick any picture from your device; the UI adapts a
   readable scrim over it automatically.
 - **Sound & vibration** — dice rattle, verdict chimes; vibration is on by default and
   both are toggleable.
+- **Fullscreen** — the app runs immersive (system bars hidden, swipe to reveal), portrait-locked.
+- **Dropdowns everywhere** — any choice with more than two options (theme, odds, stat,
+  track, rank, history filter) is a dropdown.
 
 ## Getting started (build it yourself)
 
