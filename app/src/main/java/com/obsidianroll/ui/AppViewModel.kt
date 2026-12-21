@@ -107,10 +107,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── Ironsworn moves ───────────────────────────────────────────
 
-    fun rollMove(move: Move, stat: Stat?, useMomentum: Boolean): ChallengeRoll {
+    fun rollMove(move: Move, stat: Stat?): ChallengeRoll {
         val s = state.value
         val bonus = if (move.mode is MoveMode.Action) stat?.let { s.character.stats[it] ?: 0 } ?: 0 else 0
-        val roll = IronSworn.actionRoll(bonus, s.momentum, useMomentum && s.momentum > 0)
+        val roll = IronSworn.actionRoll(bonus)
         announce(roll)
         logMove(move.name, roll, bonus)
         return roll
@@ -266,10 +266,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun loreByTitle(title: String): com.obsidianroll.data.LoreEntry? =
         state.value.lore.firstOrNull { it.title.equals(title, ignoreCase = true) }
 
-    fun createLore(title: String, type: com.obsidianroll.data.LoreType): String {
+    fun createLore(title: String, type: com.obsidianroll.data.LoreType, sessionId: String? = null): String {
         val id = UUID.randomUUID().toString()
-        viewModelScope.launch { store.upsertLore(LoreEntry(id = id, type = type, title = title.trim())) }
+        viewModelScope.launch { store.upsertLore(LoreEntry(id = id, type = type, title = title.trim(), sessionId = sessionId)) }
         return id
+    }
+
+    /** Moves a lore entry between sessions (or to general lore with null). */
+    fun setLoreSession(loreId: String, sessionId: String?) {
+        val lore = state.value.lore.firstOrNull { it.id == loreId } ?: return
+        viewModelScope.launch { store.upsertLore(lore.copy(sessionId = sessionId)) }
     }
 
     // ── World truths ─────────────────────────────────────────────

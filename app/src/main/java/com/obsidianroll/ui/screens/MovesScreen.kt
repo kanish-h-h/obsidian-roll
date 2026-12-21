@@ -145,7 +145,6 @@ private fun MoveCard(
     var roll by remember(move.id) { mutableStateOf<ChallengeRoll?>(null) }
     val defaultStat = (move.mode as? MoveMode.Action)?.stat
     var selectedStat by remember(move.id) { mutableStateOf(defaultStat ?: Stat.EDGE) }
-    var addMomentum by remember(move.id) { mutableStateOf(false) }
     var selectedTrackId by rememberSaveable(move.id) { mutableStateOf("") }
     val character = vm.state.collectAsState().value.character
 
@@ -170,11 +169,7 @@ private fun MoveCard(
                             optionLabel = { s -> "${s.label} (${character.stats[s] ?: 0})" },
                             onSelect = { selectedStat = it },
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = addMomentum, onCheckedChange = { addMomentum = it })
-                            Text("Add momentum (+${vm.state.value.momentum})")
-                        }
-                        Button(onClick = { roll = vm.rollMove(move, selectedStat, addMomentum) }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { roll = vm.rollMove(move, selectedStat) }, modifier = Modifier.fillMaxWidth()) {
                             Text("Roll +${selectedStat.label}")
                         }
                     }

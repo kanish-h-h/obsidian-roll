@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -84,6 +85,7 @@ private fun markerColor(type: MarkerType, scheme: androidx.compose.material3.Col
  * places — home, towns, enemy camps, vow sites — and dashed routes linking them in
  * travel order. The memory of where your character has walked.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MapScreen(vm: AppViewModel) {
     val state by vm.state.collectAsState()
@@ -184,6 +186,19 @@ fun MapScreen(vm: AppViewModel) {
                     drawCircle(Color.Black.copy(alpha = 0.45f), radius = 17f, center = center)
                     drawCircle(markerColor(m.type, scheme), radius = 14f, center = center)
                     drawCircle(Color(0xF0000000), radius = 14f, center = center, style = Stroke(2f))
+                    val glyphLayout = textMeasurer.measure(
+                        m.type.glyph,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = markerColor(m.type, scheme),
+                        ),
+                        maxLines = 1,
+                    )
+                    drawText(
+                        glyphLayout,
+                        topLeft = Offset(center.x - glyphLayout.size.width / 2f, center.y - 20f - glyphLayout.size.height),
+                    )
                     val layout = textMeasurer.measure(
                         m.name,
                         style = androidx.compose.ui.text.TextStyle(
@@ -241,22 +256,33 @@ fun MapScreen(vm: AppViewModel) {
                 color = scheme.onSurfaceVariant,
             )
         }
-        state.markers.forEach { marker ->
-            Card(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .padding(end = 10.dp)
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(markerColor(marker.type, scheme))
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(marker.name, style = MaterialTheme.typography.titleSmall, color = scheme.onSurface)
-                        Text(marker.type.label, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                    }
-                    FilledIconButton(onClick = { editingMarker = marker }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit ${marker.name}")
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            state.markers.forEach { marker ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = scheme.surfaceContainerHigh.copy(alpha = 0.8f),
+                    onClick = { editingMarker = marker },
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            marker.type.glyph,
+                            color = markerColor(marker.type, scheme),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            marker.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = scheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

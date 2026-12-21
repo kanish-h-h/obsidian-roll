@@ -184,6 +184,8 @@ data class LoreEntry(
     val type: LoreType = LoreType.OTHER,
     val title: String,
     val text: String = "",
+    /** The session this lore belongs to; null = general lore usable everywhere. */
+    val sessionId: String? = null,
 )
 
 /** One line of the world's truths (Your Truths chapter): category + what you decided. */
@@ -191,9 +193,9 @@ data class LoreEntry(
 data class WorldTruth(val id: String, val title: String, val text: String = "")
 
 @Serializable
-enum class MarkerType(val label: String) {
-    HOME("Home"), TOWN("Town / steading"), ENEMY("Enemy"), VOW("Vow site"),
-    RUIN("Ruin"), CAMP("Camp"), CUSTOM("Custom")
+enum class MarkerType(val label: String, val glyph: String) {
+    HOME("Home", "⌂"), TOWN("Town / steading", "⌘"), ENEMY("Enemy", "⚔"), VOW("Vow site", "✦"),
+    RUIN("Ruin", "⌇"), CAMP("Camp", "△"), CUSTOM("Custom", "◈")
 }
 
 /** A pin on the journey map. x/y are fractions of the map size (0..1). */

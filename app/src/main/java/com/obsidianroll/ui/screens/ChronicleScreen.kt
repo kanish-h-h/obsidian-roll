@@ -46,6 +46,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -658,8 +659,15 @@ private fun LoreView(vm: AppViewModel, activeExists: Boolean, onOpen: (String) -
     var typeFilter by rememberSaveable { mutableStateOf("all") }
     var showNew by remember { mutableStateOf(false) }
 
-    val lore = state.lore
-        .filter { typeFilter == "all" || it.type.name.lowercase() == typeFilter }
+    val matchesType: (com.obsidianroll.data.LoreEntry) -> Boolean =
+        { typeFilter == "all" || it.type.name.lowercase() == typeFilter }
+    val sessionsById = state.sessions.associateBy { it.id }
+    val grouped = state.lore.filter { it.sessionId != null && matchesType(it) }
+        .groupBy { it.sessionId!! }
+        .toList()
+        .sortedBy { (sid, _) -> sessionsById[sid]?.startedAt ?: 0L }
+        .reversed()
+    val general = state.lore.filter { it.sessionId == null && matchesType(it) }
         .sortedBy { it.title.lowercase() }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -681,47 +689,42 @@ private fun LoreView(vm: AppViewModel, activeExists: Boolean, onOpen: (String) -
             }
         }
         Text(
-            "Write [[Title]] anywhere in lore or story to link entries — tappable, Obsidian-style. Unlinked titles offer to create the entry.",
+            "Lore is filed under the session it surfaced in — or kept general. " +
+                "Write [[Title]] anywhere to link entries; tapping a link opens or creates them.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (lore.isEmpty()) {
+        if (state.lore.isEmpty()) {
             Text(
                 "No lore yet. Add the people, places and powers of your Ironlands.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        lore.forEach { entry ->
-            Card(onClick = { onOpen(entry.title) }, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            entry.title,
-                            Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            entry.type.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                    if (entry.text.isNotBlank()) {
-                        com.obsidianroll.ui.components.LinkedText(
-                            text = entry.text,
-                            onLink = onOpen,
-                            modifier = Modifier.padding(top = 4.dp),
-                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                        )
-                    }
-                    if (activeExists) {
-                        TextButton(onClick = { vm.attachLoreToActiveSession(entry.id) }) {
-                            Text("Add to live session", style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
+        grouped.forEach { (sid, entries) ->
+            val session = sessionsById[sid]
+            val live = state.activeSession?.id == sid
+            Text(
+                (if (live) "● " else "") + (session?.title ?: "A lost session") +
+                    "  ·  " + entries.size + " entries",
+                style = MaterialTheme.typography.titleSmall,
+                color = if (live) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            entries.sortedBy { it.title.lowercase() }.forEach { entry ->
+                LoreCard(entry, sessionTitle = null, activeExists = activeExists, vm = vm, onOpen = onOpen)
+            }
+        }
+        if (general.isNotEmpty()) {
+            Text(
+                "General lore — usable in any session",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            general.forEach { entry ->
+                val home = entry.sessionId?.let { sid -> sessionsById[sid]?.title }
+                LoreCard(entry, sessionTitle = home, activeExists = activeExists, vm = vm, onOpen = onOpen)
             }
         }
     }
@@ -731,10 +734,80 @@ private fun LoreView(vm: AppViewModel, activeExists: Boolean, onOpen: (String) -
             initialTitle = "",
             onDismiss = { showNew = false },
             onCreate = { title, type ->
-                vm.createLore(title, type)
+                vm.createLore(title, type, state.activeSession?.id)
                 showNew = false
             },
         )
+    }
+}
+
+@Composable
+private fun LoreCard(
+    entry: com.obsidianroll.data.LoreEntry,
+    sessionTitle: String?,
+    activeExists: Boolean,
+    vm: AppViewModel,
+    onOpen: (String) -> Unit,
+) {
+    Card(onClick = { onOpen(entry.title) }, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when (entry.type) {
+                        com.obsidianroll.data.LoreType.CHARACTER -> "✦"
+                        com.obsidianroll.data.LoreType.LOCATION -> "⌖"
+                        com.obsidianroll.data.LoreType.WORLD -> "◍"
+                        com.obsidianroll.data.LoreType.ITEM -> "⋄"
+                        com.obsidianroll.data.LoreType.OTHER -> "◇"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    entry.title,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    entry.type.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            if (entry.text.isNotBlank()) {
+                Text(
+                    entry.text.replace(Regex("\\[\\[([^\\]]+)\\]\\]"), "$1"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (sessionTitle != null) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    ) {
+                        Text(
+                            "⏳ " + sessionTitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                if (activeExists) {
+                    TextButton(onClick = { vm.attachLoreToActiveSession(entry.id) }) {
+                        Text("Add to live session", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -762,6 +835,18 @@ private fun LoreDetail(vm: AppViewModel, entry: com.obsidianroll.data.LoreEntry,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 minLines = 4,
             )
+            val state by vm.state.collectAsState()
+            val sessionOptions = listOf<String?>(null) + state.sessions.map { it.id }
+            DropdownField(
+                label = "Belongs to session",
+                options = sessionOptions,
+                selected = sessionOptions.firstOrNull { it == entry.sessionId },
+                optionLabel = { id ->
+                    if (id == null) "General — any session" else state.sessions.firstOrNull { it.id == id }?.title ?: "A lost session"
+                },
+                onSelect = { vm.setLoreSession(entry.id, it) },
+                modifier = Modifier.padding(top = 8.dp),
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 TextButton(
                     onClick = { vm.deleteLore(entry.id); onBack() },
@@ -784,6 +869,17 @@ private fun LoreDetail(vm: AppViewModel, entry: com.obsidianroll.data.LoreEntry,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.padding(top = 2.dp),
             )
+            val state by vm.state.collectAsState()
+            entry.sessionId?.let { sid ->
+                state.sessions.firstOrNull { it.id == sid }?.let { session ->
+                    Text(
+                        "⏳ " + session.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
             if (entry.text.isBlank()) {
                 Text(
                     "Nothing recorded yet — switch to Edit.",

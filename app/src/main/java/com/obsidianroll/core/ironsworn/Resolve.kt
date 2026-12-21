@@ -48,17 +48,14 @@ data class ChallengeRoll(
 
 object IronSworn {
 
-    /** Rolls `1d6 + stat (+ momentum)` against 2d10 challenge dice. */
+    /** Rolls `1d6 + stat` against 2d10 challenge dice. Momentum never adds to the
+     *  score — it only replaces it via [burnMomentum] (Ironsworn rule). */
     fun actionRoll(
         statBonus: Int,
-        momentum: Int = 0,
-        addMomentum: Boolean = false,
         random: Random = Random.Default,
     ): ChallengeRoll {
         val actionDie = random.nextInt(6) + 1
-        val momentumAdd = if (addMomentum) momentum else 0
-        val score = actionDie + statBonus + momentumAdd
-        return challengeRoll(actionScore = score, actionDie = actionDie, statBonus = statBonus, momentumAdd = momentumAdd, random = random)
+        return challengeRoll(actionScore = actionDie + statBonus, actionDie = actionDie, statBonus = statBonus, momentumAdd = 0, random = random)
     }
 
     /** Progress moves roll no action die: the track score faces 2d10. */
