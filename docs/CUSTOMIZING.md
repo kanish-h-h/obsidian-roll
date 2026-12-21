@@ -15,9 +15,11 @@ suits you.
 - **Tracks & counters** — *Character ▸ New track / New counter*. Tracks are IronSworn
   progress tracks (10 boxes × 4 ticks = score 0–10); counters are free number gauges
   (health, spirit, supply…).
-- **Momentum** — *Character ▸ Momentum*: −10…+max, with max and burn-reset values. Tick it up/down; add it to action
-  rolls via the checkbox on a move card; **Burn Momentum** on a verdict replaces the
-  action score with your momentum and resets the track.
+- **Momentum** — *Character ▸ Momentum*: −10…+max, with max and burn-reset values. Per the
+  Ironsworn rule momentum is **never added** to a roll: on any action roll, **Burn
+  Momentum** on the verdict card **replaces** your action score with the momentum value
+  (the action die is discarded), then the track resets to the burn-reset value. The
+  burn button is disabled when momentum is 0 or lower.
 - **Ask the Oracle** — the card at the top of *Moves*. Type the question, pick the
   odds, ask. A match on the two dice flags "and yet…" (extreme result).
 - **Character identity** — *Character ▸ ✏️*: name, alias, description, and the five stats (Edge, Heart, Iron,
@@ -30,15 +32,20 @@ suits you.
   with a tap and can be deleted individually (misclick protection). Export a session
   as Markdown when the saga is told. The live session re-opens automatically; when
   none is live you land on the session list.
-- **Lore** — *Chronicle ▸ Lore*: entries for Characters / Locations / World / Items /
-  Other. Link between entries with `[[Title]]`; tapping a link opens the entry (or
-  offers to create it). Attach lore into the live session's story.
+- **Lore** — *Chronicle ▸ Lore*: cards for Characters / Locations / World / Items /
+  Other, filed under the session they surfaced in (new lore from a live session joins
+  it; a dropdown in the editor moves it between sessions or to *General*). Cards show
+  a type glyph, a two-line excerpt and their session; link entries with `[[Title]]`;
+  tapping a link opens the entry (or offers to create it). Attach lore into the live
+  session's story.
 - **World Truths** — *Codex ▸ World Truths*: the eleven rulebook questions
   (The Old World, Iron, Legacies, …). Tap *Write* on a truth to record your answer.
-- **Journey map** — *Map*: place markers (home, town, enemy, vow site, ruin, camp) by
-  tapping the map in *Place marker* mode; create a *route* and tap markers in travel
-  order to draw a dashed journey line. Use your own picture as the map — pins and
-  routes are kept.
+- **Journey map** — *Map*: the bundled grayscale *Regions of the Ironlands* map (or
+  your own picture). Place markers (home ⌂, town ⌘, enemy ⚔, vow site ✦, ruin ⌇,
+  camp △, custom ◈) by tapping the map in *Place marker* mode — each pin shows its
+  line-art glyph and name; markers sit as compact chips below. Create a *route* and
+  tap markers in travel order to draw a dashed journey line. Use your own picture as
+  the map — pins and routes are kept.
 - **Backup** — *Codex ▸ Export everything as JSON* writes one file with moves,
   presets, history, sessions, lore, world truths, map markers/routes, tracks,
   counters, momentum and settings. Import restores it. This is how you move a
