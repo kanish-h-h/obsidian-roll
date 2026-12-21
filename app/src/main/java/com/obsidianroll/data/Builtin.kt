@@ -111,9 +111,78 @@ object Builtins {
             description = "When you swear upon iron to complete a quest, write your vow, give it a rank, and roll +heart.",
         ),
         Move(
+            id = "reach-milestone", name = "Reach a Milestone", category = "Quest", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you make significant progress toward fulfilling a vow by overcoming a milestone obstacle, mark progress (per the vow's rank).",
+        ),
+        Move(
             id = "fulfill-vow", name = "Fulfill Your Vow", category = "Quest", builtin = true,
             mode = MoveMode.Progress("Vow"),
             description = "When you achieve what you believe to be the fulfillment of your vow, roll the challenge dice and compare to your progress.",
+        ),
+        Move(
+            id = "forsake-vow", name = "Forsake Your Vow", category = "Quest", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you renounce your quest, betray your promise, or the goal is lost to you, clear the vow and Endure Stress. You suffer -spirit equal to the rank of your quest.",
+        ),
+        Move(
+            id = "advance", name = "Advance", category = "Quest", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you fill all experience boxes on an asset (or earn enough experience), spend 3 experience to take a new asset, or 2 to upgrade one.",
+        ),
+        // ── Fate ────────────────────────────────────────────────────
+        Move(
+            id = "pay-the-price", name = "Pay the Price", category = "Fate", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When your actions or circumstance inflict an unexpected cost, envision the damage and its severity (Ask the Oracle if unsure): minor (misfortune), serious (delay, harm, expense), or terrible (peril, loss, new danger).",
+        ),
+        // ── Suffer (remaining) ─────────────────────────────────────
+        Move(
+            id = "face-death", name = "Face Death", category = "Suffer", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you are brought to the brink of death and stare into the darkness, envision your death (Ask the Oracle if unsure). If you die, Write Your Epilogue. Otherwise, choose one: deflect your demise through a dramatic turn, or accept your fate and roll +heart to endure.",
+        ),
+        Move(
+            id = "companion-endure-harm", name = "Companion Endure Harm", category = "Suffer", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When your companion faces physical harm, they suffer -health equal to harm. If health is 0, roll +companion health to see whether they are wounded or killed.",
+        ),
+        Move(
+            id = "face-desolation", name = "Face Desolation", category = "Suffer", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When your spirit is 0 and you face emotional collapse, envision the darkness (Ask the Oracle if unsure). If you are overwhelmed, Write Your Epilogue. Otherwise roll +heart to hold on.",
+        ),
+        Move(
+            id = "out-of-supply", name = "Out of Supply", category = "Suffer", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When your supply is exhausted, mark the 'out of supply' debility. While affected: take -1 on rolls to Resupply or Sojourn; Enure moves give -1 momentum on weak hits; you cannot take benefits requiring supply.",
+        ),
+        Move(
+            id = "face-setback", name = "Face a Setback", category = "Suffer", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When a mishap occurs, or you fail or make a weak hit on a move and your circumstances are dire, choose one: lose all momentum, or face a new trouble (Pay the Price).",
+        ),
+        // ── Relationship (remaining) ───────────────────────────────
+        Move(
+            id = "test-bond", name = "Test Your Bond", category = "Relationship", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you next meet someone with whom you share a bond (after a dramatic event or prolonged absence), envision how they react and Test Your Bond per the rules: on a strong hit the bond deepens; on a miss it may be lost.",
+        ),
+        Move(
+            id = "aid-ally", name = "Aid Your Ally", category = "Relationship", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you act in direct support of an ally, Secure an Advantage; on a hit they (instead of you) take the benefits. In combat on a strong hit, you and your ally have initiative.",
+        ),
+        Move(
+            id = "write-epilogue", name = "Write Your Epilogue", category = "Relationship", builtin = true,
+            mode = MoveMode.Reference,
+            description = "When you retire from your life as Ironsworn, envision two things: what you hope for, and what you fear. Then roll the challenge dice and compare to your bonds progress to see how your story ends.",
+        ),
+        // ── Combat (remaining) ─────────────────────────────────────
+        Move(
+            id = "turn-tide", name = "Turn the Tide", category = "Combat", builtin = true,
+            mode = MoveMode.Reference,
+            description = "Once per fight, when you are at a disadvantage, declare your intent to make a sudden surge or reversal. Take +2 momentum and add +1 (not momentum) to your next action roll. On a strong hit, you also have initiative.",
         ),
     )
 
@@ -129,6 +198,12 @@ object Builtins {
         Counter(id = "counter-spirit", name = "Spirit", value = 5, max = 5),
     )
 }
+
+/** The "Your Truths" categories from the Ironsworn rulebook — fill each with your world. */
+fun worldTruths(): List<WorldTruth> = listOf(
+    "The Old World", "Iron", "Legacies", "Communities", "Leaders", "Defense",
+    "Mysticism", "Religion", "Firstborn", "Beasts", "Horrors",
+).map { WorldTruth(id = "truth-" + it.lowercase().replace(" ", "-"), title = it) }
 
 object BuiltinThemes {
 

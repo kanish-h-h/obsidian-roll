@@ -19,6 +19,10 @@ sealed interface MoveMode {
     /** Free-form dice formula, e.g. "2d10+1d6". */
     @Serializable
     data class Free(val formula: String) : MoveMode
+
+    /** A rules-reference move with no roll (Pay the Price, Advance, ...). */
+    @Serializable
+    data object Reference : MoveMode
 }
 
 @Serializable
@@ -143,6 +147,15 @@ sealed interface JournalItem {
     ) : JournalItem {
         override val at: Long get() = entry.atEpochMillis
     }
+
+    /** A lore entry referenced/attached into the session story. */
+    @Serializable
+    data class Lore(
+        override val id: String,
+        val loreId: String,
+        val title: String,
+        override val at: Long,
+    ) : JournalItem
 }
 
 /** A play session chronicle: your story interleaved with auto-captured rolls. */
@@ -159,6 +172,48 @@ data class Session(
     val storyCount: Int get() = items.count { it is JournalItem.Story }
 }
 
+/** A piece of world lore: character, location, world fact, item. Wiki-link with [[Title]]. */
+@Serializable
+enum class LoreType(val label: String) {
+    CHARACTER("Characters"), LOCATION("Locations"), WORLD("World"), ITEM("Items"), OTHER("Other")
+}
+
+@Serializable
+data class LoreEntry(
+    val id: String,
+    val type: LoreType = LoreType.OTHER,
+    val title: String,
+    val text: String = "",
+)
+
+/** One line of the world's truths (Your Truths chapter): category + what you decided. */
+@Serializable
+data class WorldTruth(val id: String, val title: String, val text: String = "")
+
+@Serializable
+enum class MarkerType(val label: String) {
+    HOME("Home"), TOWN("Town / steading"), ENEMY("Enemy"), VOW("Vow site"),
+    RUIN("Ruin"), CAMP("Camp"), CUSTOM("Custom")
+}
+
+/** A pin on the journey map. x/y are fractions of the map size (0..1). */
+@Serializable
+data class MapMarker(
+    val id: String,
+    val name: String,
+    val type: MarkerType = MarkerType.CUSTOM,
+    val x: Float,
+    val y: Float,
+)
+
+/** A journey: an ordered set of markers the character traveled between. */
+@Serializable
+data class MapRoute(
+    val id: String,
+    val name: String,
+    val markerIds: List<String> = emptyList(),
+)
+
 @Serializable
 data class Settings(
     val themeId: String = IRONSWORN_THEME,
@@ -169,6 +224,7 @@ data class Settings(
     val momentumReset: Int = 2,
     /** "auto" follows the theme wallpaper; "" is procedural; else a wallpaper id. */
     val backgroundScene: String = AUTO_BACKGROUND,
+    val mapImagePath: String? = null,
 ) {
     companion object {
         const val IRONSWORN_THEME = "ironsworn"
@@ -189,6 +245,10 @@ data class AllData(
     val counters: List<Counter> = emptyList(),
     val sessions: List<Session> = emptyList(),
     val activeSessionId: String? = null,
+    val lore: List<LoreEntry> = emptyList(),
+    val truths: List<WorldTruth> = emptyList(),
+    val markers: List<MapMarker> = emptyList(),
+    val routes: List<MapRoute> = emptyList(),
     val momentum: Int = 0,
     val settings: Settings = Settings(),
 )
@@ -203,6 +263,10 @@ data class AppState(
     val counters: List<Counter> = emptyList(),
     val sessions: List<Session> = emptyList(),
     val activeSessionId: String? = null,
+    val lore: List<LoreEntry> = emptyList(),
+    val truths: List<WorldTruth> = emptyList(),
+    val markers: List<MapMarker> = emptyList(),
+    val routes: List<MapRoute> = emptyList(),
     val momentum: Int = 0,
     val settings: Settings = Settings(),
 ) {
