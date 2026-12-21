@@ -268,7 +268,7 @@ fun VerdictCard(
             }
             if (roll.burned) {
                 Text(
-                    "Momentum burned — action score replaced with ${roll.actionScore}.",
+                    "Momentum burned — the action score was replaced with ${roll.actionScore} (the action die is discarded).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                     fontWeight = FontWeight.SemiBold,

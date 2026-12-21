@@ -29,13 +29,16 @@ TTRPG later, you add a new theme and a new move set — no engine changes requir
 - **Chronicle** — named play sessions that interleave your story text with
   auto-captured rolls shown as Obsidian-style callouts (folded by default, expandable,
   deletable). Obsidian-style Read/Edit toggling, resume-where-you-left-off, markdown
-  export, and lore entries (`[[wiki-links]]`) for characters, locations, world facts
-  and items.
+  export, and lore cards (`[[wiki-links]]`) for characters, locations, world facts and
+  items — each filed under the session it surfaced in, or kept general.
+- **True momentum rule** — momentum is never added to a roll; *Burn Momentum* replaces
+  the action score with your momentum (button disabled at ≤ 0) and resets the track.
 - **World Truths** — the eleven *Your Truths* questions from the rulebook in the
   Codex; write your own answers to shape your Ironlands.
-- **Journey map** — a bundled Ironlands map (or your own picture): tap to pin places
-  (home, town, enemy, vow site, ruin, camp), link them into named travel routes drawn
-  as dashed lines — the memory of where your character has walked.
+- **Journey map** — the grayscale *Regions of the Ironlands* map (or your own
+  picture): tap to pin places (⌂ home, ⌘ town, ⚔ enemy, ✦ vow site, ⌇ ruin, △ camp),
+  link them into named travel routes drawn as dashed lines — the memory of where your
+  character has walked.
 - **Roll history** — every roll recorded with dice, values and verdict (entries can
   be deleted if you misclick).
 - **Saved presets** — store any recipe (`2d10 + 1d6 + 2`) as a one-tap button.
