@@ -84,6 +84,28 @@ fun ChronicleScreen(vm: AppViewModel) {
     val state = vm.state.collectAsState().value
     var view by rememberSaveable { mutableStateOf("story") }
     var openSessionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openLoreTitle by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingLink by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // a [[wiki link]] was tapped: open the entry if it exists, else offer to create it
+    pendingLink?.let { title ->
+        if (vm.loreByTitle(title) != null) {
+            LaunchedEffect(title) {
+                openLoreTitle = title
+                pendingLink = null
+            }
+        } else {
+            CreateLoreDialog(
+                initialTitle = title,
+                onDismiss = { pendingLink = null },
+                onCreate = { created, type ->
+                    vm.createLore(created, type)
+                    openLoreTitle = created
+                    pendingLink = null
+                },
+            )
+        }
+    }
 
     LaunchedEffect(state.activeSessionId) {
         if (state.activeSessionId != null) {
@@ -93,10 +115,27 @@ fun ChronicleScreen(vm: AppViewModel) {
     }
 
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        val loreEntry = openLoreTitle?.let { title -> vm.loreByTitle(title) }
+        if (loreEntry != null) {
+            LoreDetail(
+                vm = vm,
+                entry = loreEntry,
+                onBack = { openLoreTitle = null },
+                onLink = { openLoreTitle = it },
+            )
+            return@Column
+        }
+
         if (openSessionId != null) {
             val session = state.sessions.firstOrNull { it.id == openSessionId }
             if (session != null) {
-                SessionDetail(vm, session, isActive = session.id == state.activeSessionId) { openSessionId = null }
+                SessionDetail(
+                    vm = vm,
+                    session = session,
+                    isActive = session.id == state.activeSessionId,
+                    onBack = { openSessionId = null },
+                    onOpenLore = { pendingLink = it },
+                )
                 return@Column
             }
             openSessionId = null
@@ -105,16 +144,19 @@ fun ChronicleScreen(vm: AppViewModel) {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Chronicle", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             FilterChipSmall("Story", view == "story") { view = "story" }
-            Spacer(Modifier.padding(start = 6.dp))
-            FilterChipSmall("All Rolls", view == "rolls") { view = "rolls" }
+            Spacer(Modifier.padding(start = 4.dp))
+            FilterChipSmall("Lore", view == "lore") { view = "lore" }
+            Spacer(Modifier.padding(start = 4.dp))
+            FilterChipSmall("Rolls", view == "rolls") { view = "rolls" }
         }
-        if (view == "story") {
-            SessionsView(vm, state.sessions, state.activeSessionId) { openSessionId = it }
-        } else {
-            AllRollsView(vm)
+        when (view) {
+            "story" -> SessionsView(vm, state.sessions, state.activeSessionId) { openSessionId = it }
+            "lore" -> LoreView(vm, activeExists = state.activeSession != null, onOpen = { openLoreTitle = it })
+            else -> AllRollsView(vm)
         }
     }
 }
+
 
 @Composable
 private fun FilterChipSmall(label: String, selected: Boolean, onClick: () -> Unit) {
@@ -234,7 +276,13 @@ private fun SessionsView(vm: AppViewModel, sessions: List<Session>, activeId: St
 /* ─────────────────────────── session detail ─────────────────────── */
 
 @Composable
-private fun SessionDetail(vm: AppViewModel, session: Session, isActive: Boolean, onBack: () -> Unit) {
+private fun SessionDetail(
+    vm: AppViewModel,
+    session: Session,
+    isActive: Boolean,
+    onBack: () -> Unit,
+    onOpenLore: (String) -> Unit,
+) {
     val context = LocalContext.current
     var editMode by rememberSaveable("edit_${session.id}") { mutableStateOf(false) }
     var storyDraft by remember { mutableStateOf("") }
@@ -272,11 +320,19 @@ private fun SessionDetail(vm: AppViewModel, session: Session, isActive: Boolean,
             }
         }
 
-        // story: line-wise, callouts interleaved
+        // story: line-wise, callouts and lore interleaved
         session.items.forEach { item ->
             when (item) {
-                is JournalItem.Story -> StoryLine(vm, session.id, item, editable = editMode)
-                is JournalItem.Roll -> RollCallout(item.entry)
+                is JournalItem.Story -> StoryLine(vm, session.id, item, editable = editMode, onOpenLore = onOpenLore)
+                is JournalItem.Roll -> RollCallout(
+                    entry = item.entry,
+                    onDelete = { vm.deleteSessionItem(session.id, item.id) },
+                )
+                is JournalItem.Lore -> LoreStoryCard(
+                    title = item.title,
+                    onDelete = { vm.deleteSessionItem(session.id, item.id) },
+                    onOpen = { onOpenLore(item.title) },
+                )
             }
         }
         if (session.items.isEmpty()) {
@@ -330,7 +386,13 @@ private fun SessionDetail(vm: AppViewModel, session: Session, isActive: Boolean,
  * and delete. No boxes — it reads like a page, not a form.
  */
 @Composable
-private fun StoryLine(vm: AppViewModel, sessionId: String, item: JournalItem.Story, editable: Boolean) {
+private fun StoryLine(
+    vm: AppViewModel,
+    sessionId: String,
+    item: JournalItem.Story,
+    editable: Boolean,
+    onOpenLore: (String) -> Unit,
+) {
     var editing by remember(item.id) { mutableStateOf(false) }
     var draft by remember(item.id) { mutableStateOf(item.text) }
 
@@ -362,15 +424,15 @@ private fun StoryLine(vm: AppViewModel, sessionId: String, item: JournalItem.Sto
             .padding(vertical = 4.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Text(
-            item.text,
-            Modifier.weight(1f),
+        com.obsidianroll.ui.components.LinkedText(
+            text = item.text,
+            onLink = onOpenLore,
+            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.5.sp, lineHeight = 27.sp),
-            color = MaterialTheme.colorScheme.onSurface,
         )
         if (editable) {
             FilledIconButton(
-                onClick = { vm.deleteStory(sessionId, item.id) },
+                onClick = { vm.deleteSessionItem(sessionId, item.id) },
                 modifier = Modifier.padding(start = 8.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -389,7 +451,7 @@ private fun StoryLine(vm: AppViewModel, sessionId: String, item: JournalItem.Sto
  * shows aligned dice rows and a timestamp.
  */
 @Composable
-private fun RollCallout(entry: RollLogEntry) {
+private fun RollCallout(entry: RollLogEntry, onDelete: (() -> Unit)? = null) {
     var unfolded by rememberSaveable(entry.id) { mutableStateOf(false) }
     val verdictColor = when (entry.verdict) {
         "Strong Hit", "Yes" -> MaterialTheme.colorScheme.tertiary
@@ -454,12 +516,29 @@ private fun RollCallout(entry: RollLogEntry) {
                         )
                     } else {
                         rows.forEach { row -> CalloutRow(row) }
-                        Text(
-                            stampFormat.format(Instant.ofEpochMilli(entry.atEpochMillis).atZone(ZoneId.systemDefault())),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 6.dp, start = 2.dp),
-                        )
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                stampFormat.format(Instant.ofEpochMilli(entry.atEpochMillis).atZone(ZoneId.systemDefault())),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 0.dp).weight(1f),
+                            )
+                            if (onDelete != null) {
+                                FilledIconButton(
+                                    onClick = onDelete,
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
+                                ) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "Delete this roll")
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -565,6 +644,219 @@ private fun AllRollsView(vm: AppViewModel) {
         return
     }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(history, key = { it.id }) { entry -> RollCallout(entry) }
+        items(history, key = { it.id }) { entry ->
+            RollCallout(entry = entry, onDelete = { vm.deleteHistoryEntry(entry.id) })
+        }
     }
+}
+
+/* ───────────────────────────────── lore ─────────────────────────── */
+
+@Composable
+private fun LoreView(vm: AppViewModel, activeExists: Boolean, onOpen: (String) -> Unit) {
+    val state by vm.state.collectAsState()
+    var typeFilter by rememberSaveable { mutableStateOf("all") }
+    var showNew by remember { mutableStateOf(false) }
+
+    val lore = state.lore
+        .filter { typeFilter == "all" || it.type.name.lowercase() == typeFilter }
+        .sortedBy { it.title.lowercase() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            DropdownField(
+                label = "Kind",
+                options = listOf("all") + com.obsidianroll.data.LoreType.entries.map { it.name.lowercase() },
+                selected = typeFilter,
+                optionLabel = { t ->
+                    if (t == "all") "All lore" else com.obsidianroll.data.LoreType.entries.first { it.name.lowercase() == t }.label
+                },
+                onSelect = { typeFilter = it },
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = { showNew = true }) {
+                Icon(Icons.Filled.Add, contentDescription = null)
+                Text("New")
+            }
+        }
+        Text(
+            "Write [[Title]] anywhere in lore or story to link entries — tappable, Obsidian-style. Unlinked titles offer to create the entry.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (lore.isEmpty()) {
+            Text(
+                "No lore yet. Add the people, places and powers of your Ironlands.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        lore.forEach { entry ->
+            Card(onClick = { onOpen(entry.title) }, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            entry.title,
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            entry.type.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                    if (entry.text.isNotBlank()) {
+                        com.obsidianroll.ui.components.LinkedText(
+                            text = entry.text,
+                            onLink = onOpen,
+                            modifier = Modifier.padding(top = 4.dp),
+                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                        )
+                    }
+                    if (activeExists) {
+                        TextButton(onClick = { vm.attachLoreToActiveSession(entry.id) }) {
+                            Text("Add to live session", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showNew) {
+        CreateLoreDialog(
+            initialTitle = "",
+            onDismiss = { showNew = false },
+            onCreate = { title, type ->
+                vm.createLore(title, type)
+                showNew = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun LoreDetail(vm: AppViewModel, entry: com.obsidianroll.data.LoreEntry, onBack: () -> Unit, onLink: (String) -> Unit) {
+    var editing by remember(entry.id) { mutableStateOf(false) }
+    var titleDraft by remember(entry.id) { mutableStateOf(entry.title) }
+    var textDraft by remember(entry.id) { mutableStateOf(entry.text) }
+
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("← Lore") }
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = { editing = !editing }) {
+                Icon(if (editing) Icons.Filled.Visibility else Icons.Filled.Edit, contentDescription = null)
+                Text(if (editing) "Read" else "Edit")
+            }
+        }
+        if (editing) {
+            OutlinedTextField(value = titleDraft, onValueChange = { titleDraft = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(
+                value = textDraft,
+                onValueChange = { textDraft = it },
+                label = { Text("What is known… (link with [[Title]])") },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                minLines = 4,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                TextButton(
+                    onClick = { vm.deleteLore(entry.id); onBack() },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text("Delete") }
+                Button(
+                    onClick = { vm.upsertLore(entry.copy(title = titleDraft.trim(), text = textDraft.trim())); editing = false },
+                    enabled = titleDraft.isNotBlank(),
+                ) { Text("Save") }
+            }
+        } else {
+            Text(
+                entry.title,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+            Text(
+                entry.type.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            if (entry.text.isBlank()) {
+                Text(
+                    "Nothing recorded yet — switch to Edit.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            } else {
+                com.obsidianroll.ui.components.LinkedText(
+                    text = entry.text,
+                    onLink = onLink,
+                    modifier = Modifier.padding(top = 12.dp),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.5.sp, lineHeight = 27.sp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoreStoryCard(title: String, onDelete: () -> Unit, onOpen: () -> Unit) {
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("📖", fontSize = 14.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                title,
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            FilledIconButton(
+                onClick = onDelete,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = "Remove lore from story")
+            }
+        }
+    }
+}
+
+@Composable
+private fun CreateLoreDialog(
+    initialTitle: String,
+    onDismiss: () -> Unit,
+    onCreate: (String, com.obsidianroll.data.LoreType) -> Unit,
+) {
+    var title by remember { mutableStateOf(initialTitle) }
+    var type by remember { mutableStateOf(com.obsidianroll.data.LoreType.LOCATION) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = { Text("New lore entry", color = MaterialTheme.colorScheme.onSurface) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true)
+                DropdownField(
+                    label = "Kind",
+                    options = com.obsidianroll.data.LoreType.entries.toList(),
+                    selected = type,
+                    optionLabel = { it.label },
+                    onSelect = { type = it },
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { if (title.isNotBlank()) onCreate(title.trim(), type) }, enabled = title.isNotBlank()) {
+                Text("Create")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
