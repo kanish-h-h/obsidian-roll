@@ -13,15 +13,31 @@ TTRPG later, you add a new theme and a new move set — no engine changes requir
 - **Free dice roller** — d4 / d6 / d8 / d10 / d20 / d100 as compact cards with −/+
   counters, any combination (`2d10 + 1d6`). Results are **summed per die type**, never
   lumped into one total, and each individual die is shown. Optional per-group modifiers.
-- **IronSworn moves** — the core move set built in. One tap rolls `1d6 + stat` against
-  `2d10` challenge dice and scores the verdict (Strong Hit / Weak Hit / Miss) with
-  match detection, exactly like [IronVault](https://ironvault.quest/index.html).
+- **IronSworn moves** — the full core move set built in (including reference moves
+  like *Pay the Price*, *Face Death*, *Turn the Tide*). One tap rolls `1d6 + stat`
+  against `2d10` challenge dice and scores the verdict (Strong Hit / Weak Hit / Miss)
+  with match detection, exactly like [IronVault](https://ironvault.quest/index.html).
+  Momentum is live: the verdict card reads your current momentum, burning is disabled
+  when there is nothing to burn, and a burn updates the character sheet instantly.
 - **Custom moves** — searchable move book with expandable category folders; add and
-  edit moves (name, description, stat, dice formula) from *More ▸ Edit Moves*.
+  edit moves (name, description, stat, dice formula) from the Codex.
 - **Character tab** — identity (name, alias, description), the five stats, momentum
   (−10…+10, burn reset config), counters, and IronSworn progress tracks (10 boxes ×
-  4 ticks) with main vows first and other tracks below.
-- **Roll history** — every roll recorded with dice, values and verdict.
+  4 ticks) with main vows first and other tracks below. Track marking follows the
+  rulebook: Troublesome +3 boxes, Dangerous +2, Formidable +1, Extreme +2 ticks,
+  Epic +1 tick.
+- **Chronicle** — named play sessions that interleave your story text with
+  auto-captured rolls shown as Obsidian-style callouts (folded by default, expandable,
+  deletable). Obsidian-style Read/Edit toggling, resume-where-you-left-off, markdown
+  export, and lore entries (`[[wiki-links]]`) for characters, locations, world facts
+  and items.
+- **World Truths** — the eleven *Your Truths* questions from the rulebook in the
+  Codex; write your own answers to shape your Ironlands.
+- **Journey map** — a bundled Ironlands map (or your own picture): tap to pin places
+  (home, town, enemy, vow site, ruin, camp), link them into named travel routes drawn
+  as dashed lines — the memory of where your character has walked.
+- **Roll history** — every roll recorded with dice, values and verdict (entries can
+  be deleted if you misclick).
 - **Saved presets** — store any recipe (`2d10 + 1d6 + 2`) as a one-tap button.
 - **Themes** — the nine regions of the Ironlands (Hinterlands, Deep Wilds, Flooded
   Lands, Tempest Hills, …) as dark, high-contrast themes, picked from a dropdown.

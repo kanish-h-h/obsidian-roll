@@ -20,6 +20,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +39,8 @@ import com.obsidianroll.data.BuiltinThemes
 import com.obsidianroll.data.Move
 import com.obsidianroll.data.Settings
 import com.obsidianroll.data.WALLPAPERS
+import com.obsidianroll.data.WorldTruth
+import com.obsidianroll.data.worldTruths
 import com.obsidianroll.ui.AppViewModel
 import com.obsidianroll.ui.components.DropdownField
 import com.obsidianroll.ui.components.SectionHeader
@@ -175,6 +178,19 @@ fun CodexScreen(vm: AppViewModel) {
             Text("Restore built-in Ironsworn moves")
         }
 
+        SectionHeader("World Truths")
+        Text(
+            "Answer the questions that shaped your Ironlands. Tap a truth to write it — " +
+                "these truths become the backdrop of your saga.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val truthsById = state.truths.associateBy { it.id }
+        worldTruths().forEach { seed ->
+            val truth = truthsById[seed.id] ?: seed
+            TruthRow(truth, onEdit = { vm.saveTruth(it) })
+        }
+
         SectionHeader("Backups")
         OutlinedButton(onClick = { exportDoc.launch("obsidian-roll-backup.json") }, modifier = Modifier.fillMaxWidth()) {
             Text("Export everything as JSON")
@@ -222,7 +238,7 @@ private fun Colophon() {
             color = MaterialTheme.colorScheme.tertiary,
         )
         Text(
-            "v0.2.2 · a solo companion for the Ironlands",
+            "v0.3.0 · a solo companion for the Ironlands",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -233,6 +249,46 @@ private fun Colophon() {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 10.dp),
         )
+    }
+}
+
+@Composable
+private fun TruthRow(truth: WorldTruth, onEdit: (WorldTruth) -> Unit) {
+    var editing by remember(truth.id) { mutableStateOf(false) }
+    var draft by remember(truth.id) { mutableStateOf(truth.text) }
+    Card(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    truth.title,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                TextButton(onClick = {
+                    if (editing) {
+                        onEdit(truth.copy(text = draft.trim()))
+                    }
+                    editing = !editing
+                }) { Text(if (editing) "Done" else "Write") }
+            }
+            if (editing) {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    placeholder = { Text("Untouched by the default assumption — write your truth") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                )
+            } else if (truth.text.isNotBlank()) {
+                Text(
+                    truth.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
     }
 }
 

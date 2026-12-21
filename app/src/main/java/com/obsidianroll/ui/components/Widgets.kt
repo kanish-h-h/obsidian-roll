@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.obsidianroll.core.dice.DieType
@@ -219,7 +220,12 @@ private fun GroupRow(group: GroupRoll, showLabel: Boolean) {
 
 /** Strong/Weak/Miss verdict for an action or progress roll. */
 @Composable
-fun VerdictCard(roll: ChallengeRoll, onBurn: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+fun VerdictCard(
+    roll: ChallengeRoll,
+    onBurn: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    momentumValue: Int = 0,
+) {
     val verdictColor = when (roll.verdict) {
         Verdict.STRONG_HIT -> MaterialTheme.colorScheme.tertiary
         Verdict.WEAK_HIT -> MaterialTheme.colorScheme.secondary
@@ -253,9 +259,20 @@ fun VerdictCard(roll: ChallengeRoll, onBurn: (() -> Unit)? = null, modifier: Mod
             )
             Text(roll.verdictDetail(), style = MaterialTheme.typography.bodyLarge)
             if (onBurn != null && !roll.burned) {
-                androidx.compose.material3.Button(onClick = onBurn) {
-                    Text("Burn Momentum")
+                androidx.compose.material3.Button(onClick = onBurn, enabled = momentumValue > 0) {
+                    Text(
+                        if (momentumValue > 0) "Burn Momentum — score becomes $momentumValue"
+                        else "No momentum to burn"
+                    )
                 }
+            }
+            if (roll.burned) {
+                Text(
+                    "Momentum burned — action score replaced with ${roll.actionScore}.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -338,4 +355,47 @@ fun <T> DropdownField(
             }
         }
     }
+}
+
+
+/**
+ * Story/lore text with Obsidian-style [[wiki links]]. Links render in the accent
+ * color and tap through to [onLink].
+ */
+@Composable
+fun LinkedText(
+    text: String,
+    onLink: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyLarge,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    val linkColor = MaterialTheme.colorScheme.tertiary
+    val annotated = remember(text, linkColor) {
+        androidx.compose.ui.text.buildAnnotatedString {
+            var last = 0
+            for (match in Regex("\\[\\[([^\\]]+)\\]\\]").findAll(text)) {
+                append(text.substring(last, match.range.first))
+                pushStringAnnotation(tag = "lore", annotation = match.groupValues[1])
+                withStyle(
+                    androidx.compose.ui.text.SpanStyle(
+                        color = linkColor,
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                ) { append(match.groupValues[1]) }
+                pop()
+                last = match.range.last + 1
+            }
+            append(text.substring(last))
+        }
+    }
+    androidx.compose.foundation.text.ClickableText(
+        text = annotated,
+        style = style.copy(color = color),
+        onClick = { offset ->
+            annotated.getStringAnnotations("lore", offset, offset).firstOrNull()?.let { onLink(it.item) }
+        },
+        modifier = modifier,
+    )
 }

@@ -32,6 +32,10 @@ class AppStore(private val context: Context) {
         val counters = stringPreferencesKey("counters")
         val sessions = stringPreferencesKey("sessions")
         val activeSession = stringPreferencesKey("active_session_id")
+        val lore = stringPreferencesKey("lore")
+        val truths = stringPreferencesKey("truths")
+        val markers = stringPreferencesKey("markers")
+        val routes = stringPreferencesKey("routes")
         val momentum = intPreferencesKey("momentum")
         val settings = stringPreferencesKey("settings")
     }
@@ -46,6 +50,10 @@ class AppStore(private val context: Context) {
             counters = prefs[Keys.counters] ?.let { decode<List<Counter>>(it) } ?: Builtins.defaultCounters(),
             sessions = prefs[Keys.sessions]?.let { decode<List<Session>>(it) } ?: emptyList(),
             activeSessionId = prefs[Keys.activeSession],
+            lore = prefs[Keys.lore]?.let { decode<List<LoreEntry>>(it) } ?: emptyList(),
+            truths = prefs[Keys.truths]?.let { decode<List<WorldTruth>>(it) } ?: worldTruths(),
+            markers = prefs[Keys.markers]?.let { decode<List<MapMarker>>(it) } ?: emptyList(),
+            routes = prefs[Keys.routes]?.let { decode<List<MapRoute>>(it) } ?: emptyList(),
             momentum = prefs[Keys.momentum] ?: 0,
             settings = prefs[Keys.settings]?.let { decode<Settings>(it) } ?: Settings(),
         )
@@ -133,6 +141,51 @@ class AppStore(private val context: Context) {
     suspend fun setActiveSession(id: String?) =
         context.dataStore.edit { if (id == null) it.remove(Keys.activeSession) else it[Keys.activeSession] = id }
 
+    suspend fun upsertLore(entry: LoreEntry) {
+        val updated = state.first().lore.replaced(entry) { it.id }
+        context.dataStore.edit { it[Keys.lore] = json.encodeToString(updated) }
+    }
+
+    suspend fun deleteLore(id: String) {
+        val updated = state.first().lore.filterNot { it.id == id }
+        context.dataStore.edit { it[Keys.lore] = json.encodeToString(updated) }
+    }
+
+    suspend fun saveTruth(truth: WorldTruth) {
+        val updated = state.first().truths.replaced(truth) { it.id }
+        context.dataStore.edit { it[Keys.truths] = json.encodeToString(updated) }
+    }
+
+    suspend fun upsertMarker(marker: MapMarker) {
+        val updated = state.first().markers.replaced(marker) { it.id }
+        context.dataStore.edit { it[Keys.markers] = json.encodeToString(updated) }
+    }
+
+    suspend fun deleteMarker(id: String) {
+        val s = state.first()
+        val markers = s.markers.filterNot { it.id == id }
+        val routes = s.routes.map { r -> r.copy(markerIds = r.markerIds - id) }.filter { it.markerIds.size >= 2 }
+        context.dataStore.edit {
+            it[Keys.markers] = json.encodeToString(markers)
+            it[Keys.routes] = json.encodeToString(routes)
+        }
+    }
+
+    suspend fun upsertRoute(route: MapRoute) {
+        val updated = state.first().routes.replaced(route) { it.id }
+        context.dataStore.edit { it[Keys.routes] = json.encodeToString(updated) }
+    }
+
+    suspend fun deleteRoute(id: String) {
+        val updated = state.first().routes.filterNot { it.id == id }
+        context.dataStore.edit { it[Keys.routes] = json.encodeToString(updated) }
+    }
+
+    suspend fun deleteHistoryEntry(id: String) {
+        val updated = state.first().history.filterNot { it.id == id }
+        context.dataStore.edit { it[Keys.history] = json.encodeToString(updated) }
+    }
+
     suspend fun setMomentum(value: Int) =
         context.dataStore.edit { it[Keys.momentum] = value }
 
@@ -150,6 +203,10 @@ class AppStore(private val context: Context) {
             counters = s.counters,
             sessions = s.sessions,
             activeSessionId = s.activeSessionId,
+            lore = s.lore,
+            truths = s.truths,
+            markers = s.markers,
+            routes = s.routes,
             momentum = s.momentum,
             settings = s.settings,
         )
@@ -159,6 +216,10 @@ class AppStore(private val context: Context) {
         context.dataStore.edit {
             it[Keys.sessions] = json.encodeToString(data.sessions)
             data.activeSessionId?.let { id -> it[Keys.activeSession] = id }
+            it[Keys.lore] = json.encodeToString(data.lore)
+            it[Keys.truths] = json.encodeToString(data.truths)
+            it[Keys.markers] = json.encodeToString(data.markers)
+            it[Keys.routes] = json.encodeToString(data.routes)
             it[Keys.character] = json.encodeToString(data.character)
             it[Keys.moves] = json.encodeToString(data.moves)
             it[Keys.presets] = json.encodeToString(data.presets)

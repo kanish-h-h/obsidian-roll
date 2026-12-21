@@ -6,13 +6,14 @@ networking, no DI framework — deliberately small and hackable.
 ```
 app/src/main/java/com/obsidianroll/
 ├── MainActivity.kt              Compose shell: fullscreen immersive, background, bottom
-│                                navigation (Dice / Moves / Character / History / More)
+│                                navigation (Dice / Moves / Character / Map / Chronicle / Codex)
 ├── core/                        Pure Kotlin, no Android imports — unit-testable logic
 │   ├── dice/Dice.kt             DieType, DiceGroup, formula parser, roller (per-type sums)
 │   └── ironsworn/Resolve.kt     Stats, action/progress rolls, verdicts, momentum burn, Oracle
 ├── data/
 │   ├── Models.kt                @Serializable data types + AllData (export format)
-│   ├── Builtin.kt               Built-in IronSworn moves, default tracks/counters, themes
+│   ├── Builtin.kt               Built-in IronSworn moves, world truths, default tracks,
+│   │                            counters, themes
 │   └── AppStore.kt              DataStore persistence, one JSON blob per collection
 ├── audio/
 │   └── FeedbackManager.kt       SoundPool (res/raw WAVs) + Vibrator
@@ -21,8 +22,8 @@ app/src/main/java/com/obsidianroll/
     ├── theme/Theme.kt           ThemeDef → Material3 ColorScheme, serif display type
     ├── components/Widgets.kt    ThemeBackground, DieFace, RollResultCard, VerdictCard,
     │                            ProgressBoxes, SectionHeader
-    └── screens/                 RollScreen, MovesScreen (+oracle+editor), TracksScreen,
-                                 HistoryScreen, SettingsScreen
+    └── screens/                 RollScreen, MovesScreen (+oracle+editor), CharacterScreen,
+                                 MapScreen, ChronicleScreen (+lore), CodexScreen
 ```
 
 ## Data flow
@@ -37,11 +38,27 @@ app/src/main/java/com/obsidianroll/
 
 Everything lives in one Jetpack DataStore file (`obsidian_roll`), stored as JSON
 strings: character, moves, presets, history (capped at 200), tracks, counters,
-momentum, settings. `AllData` mirrors all of it and is the export/import format, so
-a backup restores *everything* — that is what makes your content portable.
+momentum, sessions (chronicle), lore, world truths, map markers and routes, settings.
+`AllData` mirrors all of it and is the export/import format, so a backup restores
+*everything* — that is what makes your content portable.
 
 Missing keys fall back to defaults (built-in moves, default tracks), so deleting app
 data is always safe.
+
+## Screens
+
+- **Dice** — free roller with presets and history; results are summed per die type.
+- **Moves** — IronSworn move book with search/categories, oracle, and live momentum
+  burn (verdict card disables burning when momentum ≤ 0 and writes the burn back to
+  the character sheet).
+- **Character** — identity, stats, momentum, counters, progress tracks
+  (rulebook rank marking: Troublesome +3 boxes … Epic +1 tick).
+- **Map** — the journey map (bundled Ironlands art or your own picture), tap-to-place
+  markers with types, named routes drawn as dashed lines.
+- **Chronicle** — sessions (story + auto-captured rolls as callouts), lore with
+  `[[wiki-links]]`, and the all-rolls history; the active session auto-opens.
+- **Codex** — theme/wallpaper pickers, feedback toggles, move editor, World Truths,
+  JSON backup/export, colophon.
 
 ## IronSworn resolution (core/ironsworn/Resolve.kt)
 

@@ -21,6 +21,10 @@ import com.obsidianroll.data.AppStore
 import com.obsidianroll.data.Character
 import com.obsidianroll.data.Counter
 import com.obsidianroll.data.DiceRow
+import com.obsidianroll.data.LoreEntry
+import com.obsidianroll.data.MapMarker
+import com.obsidianroll.data.MapRoute
+import com.obsidianroll.data.WorldTruth
 import com.obsidianroll.data.JournalItem
 import com.obsidianroll.data.Move
 import com.obsidianroll.data.MoveMode
@@ -234,15 +238,75 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteSession(id: String) = viewModelScope.launch { store.deleteSession(id) }
 
+    fun attachLoreToActiveSession(loreId: String) {
+        val active = state.value.activeSession ?: return
+        val lore = state.value.lore.firstOrNull { it.id == loreId } ?: return
+        mutateSession(active.id) { session ->
+            session.copy(items = session.items + JournalItem.Lore(UUID.randomUUID().toString(), lore.id, lore.title, now()))
+        }
+    }
+
+    fun deleteSessionItem(sessionId: String, itemId: String) = mutateSession(sessionId) { session ->
+        session.copy(items = session.items.filterNot { item -> item.id == itemId })
+    }
+
     fun updateStory(sessionId: String, itemId: String, text: String) = mutateSession(sessionId) { session ->
         session.copy(items = session.items.map { item ->
             if (item is JournalItem.Story && item.id == itemId) item.copy(text = text.trim()) else item
         })
     }
 
-    fun deleteStory(sessionId: String, itemId: String) = mutateSession(sessionId) { session ->
-        session.copy(items = session.items.filterNot { item -> item.id == itemId })
+    fun deleteHistoryEntry(id: String) = viewModelScope.launch { store.deleteHistoryEntry(id) }
+
+    // ── Lore ─────────────────────────────────────────────────────
+
+    fun upsertLore(entry: LoreEntry) = viewModelScope.launch { store.upsertLore(entry) }
+    fun deleteLore(id: String) = viewModelScope.launch { store.deleteLore(id) }
+
+    fun loreByTitle(title: String): com.obsidianroll.data.LoreEntry? =
+        state.value.lore.firstOrNull { it.title.equals(title, ignoreCase = true) }
+
+    fun createLore(title: String, type: com.obsidianroll.data.LoreType): String {
+        val id = UUID.randomUUID().toString()
+        viewModelScope.launch { store.upsertLore(LoreEntry(id = id, type = type, title = title.trim())) }
+        return id
     }
+
+    // ── World truths ─────────────────────────────────────────────
+
+    fun saveTruth(truth: WorldTruth) = viewModelScope.launch { store.saveTruth(truth) }
+
+    // ── Map ──────────────────────────────────────────────────────
+
+    fun addMarker(name: String, type: com.obsidianroll.data.MarkerType, x: Float, y: Float) =
+        viewModelScope.launch {
+            store.upsertMarker(MapMarker(UUID.randomUUID().toString(), name.trim(), type, x, y))
+        }
+
+    fun updateMarker(marker: MapMarker) = viewModelScope.launch { store.upsertMarker(marker) }
+    fun deleteMarker(id: String) = viewModelScope.launch { store.deleteMarker(id) }
+
+    fun createRoute(name: String, onCreated: (String) -> Unit) = viewModelScope.launch {
+        val id = UUID.randomUUID().toString()
+        store.upsertRoute(MapRoute(id, name.trim()))
+        onCreated(id)
+    }
+
+    fun addToRoute(routeId: String, markerId: String) {
+        val route = state.value.routes.firstOrNull { it.id == routeId } ?: return
+        if (markerId in route.markerIds) return
+        viewModelScope.launch { store.upsertRoute(route.copy(markerIds = route.markerIds + markerId)) }
+    }
+
+    fun removeFromRoute(routeId: String, markerId: String) {
+        val route = state.value.routes.firstOrNull { it.id == routeId } ?: return
+        viewModelScope.launch { store.upsertRoute(route.copy(markerIds = route.markerIds - markerId)) }
+    }
+
+    fun deleteRoute(id: String) = viewModelScope.launch { store.deleteRoute(id) }
+
+    fun setMapImage(path: String?) = updateSettings { it.copy(mapImagePath = path) }
+
 
     private fun mutateSession(id: String, transform: (Session) -> Session) {
         viewModelScope.launch {
@@ -279,6 +343,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             appendLine(">")
                             appendLine("> ${e.detail}")
                             if (e.verdict != null) appendLine("> **${e.verdict}${if (e.isMatch) " · match" else ""}**")
+                            appendLine()
+                        }
+                        is JournalItem.Lore -> {
+                            val lore = state.value.lore.firstOrNull { it.id == item.loreId }
+                            appendLine("### 📜 ${lore?.title ?: item.title}")
+                            appendLine()
+                            appendLine(lore?.text ?: "")
                             appendLine()
                         }
                     }

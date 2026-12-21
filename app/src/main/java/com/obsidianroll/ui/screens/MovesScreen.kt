@@ -209,15 +209,24 @@ private fun MoveCard(
                             Text("Roll ${mode.formula}")
                         }
                     }
+                    is MoveMode.Reference -> {
+                        Text(
+                            "Reference move — no roll. Follow the rules text when its trigger occurs.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
+            val momentum = vm.state.collectAsState().value.momentum
             roll?.let { r ->
                 VerdictCard(
                     roll = r,
-                    onBurn = if (move.mode is MoveMode.Action && vm.state.value.momentum > 0) {
+                    onBurn = if (move.mode is MoveMode.Action) {
                         { roll = vm.burnMomentum(r, move.name, character.stats[selectedStat] ?: 0) }
                     } else null,
+                    momentumValue = momentum,
                 )
             }
         }
@@ -293,6 +302,7 @@ fun MoveEditorDialog(
                 is MoveMode.Action -> 0
                 is MoveMode.Progress -> 1
                 is MoveMode.Free -> 2
+                is MoveMode.Reference -> 3
                 null -> 0
             }
         )
@@ -310,12 +320,13 @@ fun MoveEditorDialog(
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
                 OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("Category (folder)") }, singleLine = true)
                 OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description / rules text") })
+                val rollModes = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)", "Reference (no roll)")
                 DropdownField(
                     label = "How it rolls",
-                    options = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)"),
-                    selected = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)")[modeKind],
+                    options = rollModes,
+                    selected = rollModes[modeKind],
                     optionLabel = { it },
-                    onSelect = { modeKind = listOf("Action (1d6 + stat)", "Progress (2d10 vs track)", "Dice (free formula)").indexOf(it) },
+                    onSelect = { modeKind = rollModes.indexOf(it) },
                 )
                 when (modeKind) {
                     0 -> {
@@ -334,7 +345,11 @@ fun MoveEditorDialog(
                         "Rolls 2d10 against the progress score of the track you pick on the move card.",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    else -> OutlinedTextField(value = formula, onValueChange = { formula = it }, label = { Text("Formula, e.g. 2d10+1d6") }, singleLine = true)
+                    2 -> OutlinedTextField(value = formula, onValueChange = { formula = it }, label = { Text("Formula, e.g. 2d10+1d6") }, singleLine = true)
+                    else -> Text(
+                        "A rules card with no roll — Pay the Price, Advance, and other triggered moves.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         },
@@ -344,7 +359,8 @@ fun MoveEditorDialog(
                 val mode = when (modeKind) {
                     0 -> MoveMode.Action(if (statChosen) stat else null)
                     1 -> MoveMode.Progress("")
-                    else -> MoveMode.Free(formula)
+                    2 -> MoveMode.Free(formula)
+                    else -> MoveMode.Reference
                 }
                 onSave(
                     (initial ?: Move(id = java.util.UUID.randomUUID().toString(), name = "")).copy(
