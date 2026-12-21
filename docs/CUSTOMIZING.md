@@ -5,10 +5,11 @@ suits you.
 
 ## In the app (no rebuild needed)
 
-- **Add / edit moves** — *More ▸ Edit Moves* (new move, or ✏️ on any move).
+- **Add / edit moves** — *Codex ▸ Moves* (new move, or ✏️ on any move).
   Pick how it rolls: **Action** (1d6 + a stat vs 2d10; set a default stat or "Any" to
-  choose at roll time), **Progress** (2d10 vs a track score), or **Dice** (a free
-  formula like `2d10+1d6`).
+  choose at roll time), **Progress** (2d10 vs a track score), **Dice** (a free
+  formula like `2d10+1d6`), or **Reference** (text-only, no roll — for moves like
+  *Pay the Price* where you roll separately).
 - **Save a dice recipe** — set up dice on the Dice tab, then *Save recipe as preset*.
   Tap the preset to reroll it any time.
 - **Tracks & counters** — *Character ▸ New track / New counter*. Tracks are IronSworn
@@ -21,10 +22,27 @@ suits you.
   odds, ask. A match on the two dice flags "and yet…" (extreme result).
 - **Character identity** — *Character ▸ ✏️*: name, alias, description, and the five stats (Edge, Heart, Iron,
   Wits, Shadow). Move cards show your stat value on each chip.
-- **Theme & background** — *More ▸ Region of the Ironlands* (dropdown) / *Background Picture*.
-- **Backup** — *More ▸ Export everything as JSON* writes one file with moves, presets,
-  history, tracks, counters, momentum and settings. Import restores it. This is how
-  you move a campaign between phones or share a move set with a friend.
+- **Theme & background** — *Codex ▸ Region of the Ironlands* (dropdown) and
+  *Wallpaper scene* (dropdown); or pick any picture as the background.
+- **Chronicle** — name a session on the Chronicle tab, then just play: rolls are
+  auto-captured (toggle it per session) as folded callouts. Write story lines between
+  rolls — each line supports Obsidian-style `[[wiki-links]]`. Roll callouts fold open
+  with a tap and can be deleted individually (misclick protection). Export a session
+  as Markdown when the saga is told. The live session re-opens automatically; when
+  none is live you land on the session list.
+- **Lore** — *Chronicle ▸ Lore*: entries for Characters / Locations / World / Items /
+  Other. Link between entries with `[[Title]]`; tapping a link opens the entry (or
+  offers to create it). Attach lore into the live session's story.
+- **World Truths** — *Codex ▸ World Truths*: the eleven rulebook questions
+  (The Old World, Iron, Legacies, …). Tap *Write* on a truth to record your answer.
+- **Journey map** — *Map*: place markers (home, town, enemy, vow site, ruin, camp) by
+  tapping the map in *Place marker* mode; create a *route* and tap markers in travel
+  order to draw a dashed journey line. Use your own picture as the map — pins and
+  routes are kept.
+- **Backup** — *Codex ▸ Export everything as JSON* writes one file with moves,
+  presets, history, sessions, lore, world truths, map markers/routes, tracks,
+  counters, momentum and settings. Import restores it. This is how you move a
+  campaign between phones or share a move set with a friend.
 
 ## In code
 
