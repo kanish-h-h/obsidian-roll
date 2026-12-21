@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import com.obsidianroll.ui.components.ThemeBackground
 import com.obsidianroll.ui.screens.CharacterScreen
 import com.obsidianroll.ui.screens.ChronicleScreen
 import com.obsidianroll.ui.screens.CodexScreen
+import com.obsidianroll.ui.screens.MapScreen
 import com.obsidianroll.ui.screens.MovesScreen
 import com.obsidianroll.ui.screens.RollScreen
 import com.obsidianroll.ui.theme.ObsidianTheme
@@ -61,7 +63,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val label: String) {
-    DICE("Dice"), MOVES("Moves"), CHARACTER("Character"), CHRONICLE("Chronicle"), CODEX("Codex")
+    DICE("Dice"), MOVES("Moves"), CHARACTER("Character"), MAP("Map"), CHRONICLE("Chronicle"), CODEX("Codex")
 }
 
 @Composable
@@ -103,6 +105,7 @@ fun ObsidianRollApp(vm: AppViewModel) {
                     Tab.DICE -> RollScreen(vm)
                     Tab.MOVES -> MovesScreen(vm)
                     Tab.CHARACTER -> CharacterScreen(vm)
+                    Tab.MAP -> MapScreen(vm)
                     Tab.CHRONICLE -> ChronicleScreen(vm)
                     Tab.CODEX -> CodexScreen(vm)
                 }
@@ -115,6 +118,7 @@ private fun tabIcon(tab: Tab) = when (tab) {
     Tab.DICE -> Icons.Filled.Casino
     Tab.MOVES -> Icons.Filled.AutoStories
     Tab.CHARACTER -> Icons.Filled.Person
+    Tab.MAP -> Icons.Filled.Map
     Tab.CHRONICLE -> Icons.Filled.History
     Tab.CODEX -> Icons.AutoMirrored.Filled.MenuBook
 }
